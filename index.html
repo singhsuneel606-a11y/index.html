@@ -3,35 +3,46 @@
 <head>
 <meta charset="utf-8">
 <title>MSAONU ARMY 3D - Tactical Battle Royale</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#172112">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MSAONU ARMY 3D">
+<meta name="application-name" content="MSAONU ARMY 3D">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root {
     --gold: #f4c430; --panel: rgba(14, 20, 12, 0.88); --line: rgba(244, 196, 48, 0.35);
     --txt: #f5f3e7; --muted: #b7c2aa; --bad: #ef4444; --ok: #22c55e;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #172112; color: var(--txt); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; touch-action: none; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #172112; color: var(--txt); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none;
+  }
+  input, button { font-size: 16px; touch-action: manipulation; }
   #gameCanvas, #previewCanvas { display: block; }
   #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
   .btn { border: 1px solid var(--line); background: rgba(28, 38, 22, 0.92); color: var(--txt); border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .btn-gold { background: linear-gradient(135deg, #f7d046, #d99b16); color: #161c0b; border-color: #ffe88a; }
   .chip { border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.07); color: var(--txt); border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
   .chip.on { background: var(--gold); color: #161d0a; font-weight: 800; }
-  .inp { background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 8px; padding: 5px 8px; font-size: 12px; }
+  .inp { background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 8px; padding: 5px 8px; font-size: 14px; }
 
   #lobby { position: fixed; inset: 0; z-index: 50; background: radial-gradient(circle at 28% 22%, rgba(168,112,48,0.85), rgba(16,14,10,0.96)); display: flex; flex-direction: column; padding: 10px; gap: 8px; }
   .lobby-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
-  .brand h1 { margin: 0; font-size: 22px; color: var(--gold); }
-  .brand small { color: var(--muted); font-size: 11px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge { width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--gold); background: linear-gradient(135deg, #2b3a1d, #0f150c); display: grid; place-items: center; color: var(--gold); font-weight: 900; font-size: 12px; letter-spacing: 0.5px; }
+  .brand h1 { margin: 0; font-size: 20px; color: var(--gold); letter-spacing: 0.4px; }
+  .brand small { color: var(--muted); font-size: 11px; display: block; }
   .lobby-body { flex: 1; display: grid; grid-template-columns: 34% 66%; gap: 10px; min-height: 0; }
   @media (max-width: 760px) { .lobby-body { grid-template-columns: 1fr; overflow-y: auto; } }
   .col-left, .sec { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
   .col-left { display: flex; flex-direction: column; gap: 8px; }
-  .preview-wrap { flex: 1; min-height: 150px; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg, #2b4560, #695332); }
+  .preview-wrap { flex: 1; min-height: 150px; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg, #2b4560, #695332); position: relative; }
+  .preview-tag { position: absolute; left: 8px; top: 8px; background: rgba(12,18,10,0.78); border: 1px solid var(--line); color: var(--gold); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; pointer-events: none; }
   #previewCanvas { width: 100%; height: 100%; }
   .col-right { display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
   .sec-title { font-size: 11px; color: var(--gold); font-weight: 800; margin-bottom: 5px; display: flex; justify-content: space-between; }
@@ -43,12 +54,14 @@
   .hud-top { position: fixed; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; pointer-events: auto; }
   .pill { background: rgba(12, 18, 10, 0.82); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; }
+  .brand-pill { border-color: var(--gold); color: var(--gold); }
   #hpBar, #arBar { width: 68px; height: 9px; border-radius: 5px; background: rgba(255,255,255,0.2); overflow: hidden; display: inline-block; vertical-align: middle; }
   #hpFill { height: 100%; width: 100%; background: var(--ok); display: block; }
   #arFill { height: 100%; width: 50%; background: #38bdf8; display: block; }
   #zonePill { position: fixed; top: 44px; left: 50%; transform: translateX(-50%); font-size: 11px; }
-  #zoneWarn { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: rgba(185,28,28,0.92); border: 1px solid #fca5a5; border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 800; display: none; }
-  #killFeed { position: fixed; top: 108px; left: 12px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+  #dropBanner { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: rgba(153, 27, 27, 0.9); border: 1px solid #fca5a5; border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 800; display: none; }
+  #zoneWarn { position: fixed; top: 100px; left: 50%; transform: translateX(-50%); background: rgba(185,28,28,0.92); border: 1px solid #fca5a5; border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 800; display: none; }
+  #killFeed { position: fixed; top: 132px; left: 12px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
   .kf-item { background: rgba(0,0,0,0.65); border-left: 3px solid var(--gold); padding: 3px 8px; border-radius: 4px; }
   #minimap { width: 116px; height: 116px; border-radius: 10px; border: 2px solid var(--line); background: #143d59; pointer-events: auto; }
 
@@ -89,8 +102,11 @@
 <div id="lobby">
   <div class="lobby-top">
     <div class="brand">
-      <h1>MSAONU ARMY</h1>
-      <small id="mapSub">50×50 KM Rajasthan Battle Simulator • Marwar Frontier</small>
+      <div class="brand-badge">MSA</div>
+      <div>
+        <h1>MSAONU ARMY 3D</h1>
+        <small id="mapSub">50×50 KM Rajasthan Battle Simulator • Marwar Frontier</small>
+      </div>
     </div>
     <div style="display:flex;gap:6px">
       <button class="btn" id="bgmBtn" type="button">🎵 BGM</button>
@@ -99,7 +115,10 @@
   </div>
   <div class="lobby-body">
     <div class="col-left">
-      <div class="preview-wrap"><canvas id="previewCanvas"></canvas></div>
+      <div class="preview-wrap">
+        <div class="preview-tag">OFFICIAL • MSAONU ARMY 3D</div>
+        <canvas id="previewCanvas"></canvas>
+      </div>
       <div style="font-size:11px;color:var(--muted)">
         WASD/Joy • Drag Look • F Drive • E/C Lift • Space Jump • Z Stance • X ADS • N Scope • G Loot • B Drop • H Heal • P Punch • M Missile
       </div>
@@ -111,8 +130,8 @@
         <div class="sec-title"><span>Team Mode (50 Players)</span><span id="teamSummary">5×10</span></div>
         <div class="chips" id="modeChips"></div>
         <div id="customRow" style="display:none;gap:8px;margin-top:6px">
-          <label style="font-size:11px">Teams <input id="custTeams" class="inp" type="number" min="2" max="50" value="5" style="width:62px"></label>
-          <label style="font-size:11px">Size <input id="custSize" class="inp" type="number" min="1" max="25" value="10" style="width:62px"></label>
+          <label style="font-size:11px">Teams <input id="custTeams" class="inp" type="number" min="2" max="50" value="5" style="width:68px"></label>
+          <label style="font-size:11px">Size <input id="custSize" class="inp" type="number" min="1" max="25" value="10" style="width:68px"></label>
         </div>
       </div>
       <div class="sec"><div class="sec-title">Customize Soldier</div><div id="custPanel" style="display:grid;gap:5px"></div></div>
@@ -124,6 +143,7 @@
 <div id="hud">
   <div class="hud-top">
     <div class="hud-group">
+      <div class="pill brand-pill">MSAONU ARMY 3D</div>
       <div class="pill">❤ <span id="hpBar"><span id="hpFill"></span></span></div>
       <div class="pill">🛡 <span id="arBar"><span id="arFill"></span></span></div>
       <div class="pill">Alive <b id="alTxt">50</b></div>
@@ -139,6 +159,7 @@
     <canvas id="minimap" width="116" height="116"></canvas>
   </div>
   <div class="pill" id="zonePill">10:00 • Zone: 12500m</div>
+  <div id="dropBanner">🪂 BGMI AIRDROP INBOUND — CHECK MINIMAP!</div>
   <div id="zoneWarn">⚠️ OUTSIDE ZONE — MOVE INSIDE!</div>
   <div id="killFeed"></div>
   <div id="scopeOverlay"></div>
@@ -177,6 +198,16 @@
 <script type="module">
   const $ = (id) => document.getElementById(id);
   const WORLD_HALF = 25000, WATER_LEVEL = 0;
+
+  // Block pinch/double-tap auto-zoom on mobile browsers
+  let lastTouchEnd = 0;
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 280) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
 
   function showStatus(msg) {
     const el = $('statusBar');
@@ -256,12 +287,12 @@
   let bgmOn = true, state = 'menu', kills = 0, matchTime = 600, dropGrace = 0;
   let scene = null, camera = null, renderer = null, pvRenderer = null, pvScene = null, pvCam = null, pvAvatar = null;
   let terrainSys = null, detailLayer = null, combatWorld = null, gameplaySys = null, poiLandmarks = null;
-  let vehicles = [], ents = [], lootItems = [], player = null;
+  let vehicles = [], ents = [], lootItems = [], airDrops = [], player = null;
   let zone = { x: 0, z: -9500, r: 12500, dps: 3.5, mesh: null };
   let stance = 'stand', jumpVel = 0, airborne = false, adsOn = false, scopeLv = 1, recoilPitch = 0;
   let parachute = { active: false, canopy: null };
   let camYaw = Math.PI, keys = {}, jv = { x: 0, y: 0 }, firing = false, flyUp = false, flyDown = false;
-  let lookPid = null, lx = 0, ly = 0, footTimer = 0, bgmTimer = null, bgmStep = 0, mslCd = 0, hitTimer = 0;
+  let lookPid = null, lx = 0, ly = 0, footTimer = 0, bgmTimer = null, bgmStep = 0, mslCd = 0, hitTimer = 0, dropTimer = 0, dropBannerTimer = 0;
   const lootTexCache = new Map();
 
   let AC = null, engOsc = null, engSub = null, engGain = null, engFilter = null, engType = null;
@@ -350,6 +381,8 @@
   function isWater(x, z) { return terrainSys?.isWater ? terrainSys.isWater(x, z) : getTerrainY(x, z) < WATER_LEVEL + 0.5; }
 
   function getLootMeta(kind) {
+    if (kind === 'drop_awm') return { code: 'DROP', label: 'AIRDROP AWM', color: 0xdc2626, bg: '#3b0909', fg: '#fca5a5', idx: 7 };
+    if (kind === 'drop_groza') return { code: 'DROP', label: 'AIRDROP GROZA', color: 0xdc2626, bg: '#3b0909', fg: '#fca5a5', idx: 8 };
     if (kind.startsWith('gun_')) {
       const idx = THREE.MathUtils.clamp(parseInt(kind.split('_')[1], 10) || 1, 0, WEAPONS.length - 1);
       return { code: 'GUN', label: WEAPONS[idx].name, color: 0xf97316, bg: '#3a1d0a', fg: '#fb923c', idx };
@@ -369,12 +402,42 @@
       const ctx = cv.getContext('2d');
       ctx.fillStyle = meta.bg; ctx.beginPath(); ctx.arc(64, 64, 56, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 6; ctx.strokeStyle = meta.fg; ctx.stroke();
-      ctx.fillStyle = meta.fg; ctx.font = '900 30px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = meta.fg; ctx.font = '900 28px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(meta.code, 64, 66);
       tex = new THREE.CanvasTexture(cv);
     }
     lootTexCache.set(key, tex);
     return tex;
+  }
+
+  function spawnBgmiAirDrop(nearX, nearZ) {
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 160 + Math.random() * 520;
+    const x = THREE.MathUtils.clamp((nearX ?? zone.x) + Math.cos(ang) * dist, -WORLD_HALF + 200, WORLD_HALF - 200);
+    const z = THREE.MathUtils.clamp((nearZ ?? zone.z) + Math.sin(ang) * dist, -WORLD_HALF + 200, WORLD_HALF - 200);
+    const gndY = Math.max(WATER_LEVEL, getTerrainY(x, z));
+    const kind = Math.random() < 0.55 ? 'drop_awm' : 'drop_groza';
+    const meta = getLootMeta(kind);
+
+    const group = new THREE.Group();
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.4, 3.8), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5 }));
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.45, 4.0), new THREE.MeshBasicMaterial({ color: 0xf4c430 }));
+    const flare = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 48, 8), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.35 }));
+    flare.position.y = 24;
+    const chute = new THREE.Mesh(new THREE.ConeGeometry(9.5, 6.5, 12), new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.88 }));
+    chute.position.y = 10.5;
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: getLootTexture(meta), transparent: true }));
+    sprite.position.set(0, 16.5, 0); sprite.scale.set(9.5, 9.5, 1);
+    group.add(crate, stripe, flare, chute, sprite);
+    group.position.set(x, gndY + 210, z);
+    scene.add(group);
+
+    const drop = { x, y: gndY + 210, z, gndY, kind, meta, mesh: group, chute, landed: false, taken: false };
+    airDrops.push(drop);
+    lootItems.push({ x, y: gndY + 1.5, z, kind, meta, mesh: group, taken: false, phase: 0, isAirDrop: true, dropRef: drop });
+    dropBannerTimer = 4.5;
+    $('dropBanner').style.display = 'block';
+    addFeed('🪂 BGMI Airdrop incoming: ' + meta.label);
   }
 
   function makeSoldier(A, col) {
@@ -443,7 +506,7 @@
 
   function getNearestLoot() {
     if (!player || !player.alive || player.v) return null;
-    let best = null, bestD = 36;
+    let best = null, bestD = 38;
     for (const it of lootItems) {
       if (it.taken) continue;
       const d = Math.hypot(it.x - player.x, it.z - player.z);
@@ -473,13 +536,14 @@
     try { gameplaySys = RealGameplaySystem ? new RealGameplaySystem(scene, terrainSys) : null; } catch (_) {}
     try { poiLandmarks = buildPoiLandmarks ? buildPoiLandmarks(scene, selectedMap, getTerrainY) : null; } catch (_) {}
 
-    vehicles = []; ents = []; lootItems = [];
-    kills = 0; matchTime = 600; dropGrace = 0; adsOn = false; scopeLv = 1; stance = 'stand'; recoilPitch = 0;
-    $('scopeOverlay').classList.remove('on'); $('endScreen').classList.remove('show');
+    vehicles = []; ents = []; lootItems = []; airDrops = [];
+    kills = 0; matchTime = 600; dropGrace = 0; adsOn = false; scopeLv = 1; stance = 'stand'; recoilPitch = 0; dropTimer = 18; dropBannerTimer = 0;
+    $('scopeOverlay').classList.remove('on'); $('endScreen').classList.remove('show'); $('dropBanner').style.display = 'none';
 
     const startX = selectedMap.spawn.x, startZ = selectedMap.spawn.z, startY = getTerrainY(startX, startZ) + 260;
     selectedMap.pois.forEach((p) => combatWorld?.populateRealWorldProps?.(p.x, p.z));
     spawnLootAcrossPois(selectedMap.pois);
+    spawnBgmiAirDrop(startX + 180, startZ + 120);
 
     zone.x = selectedMap.zone.x; zone.z = selectedMap.zone.z; zone.r = selectedMap.zone.r;
     zone.mesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 900, 44, 1, true), new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
@@ -581,11 +645,15 @@
   function pickupLoot() {
     const item = getNearestLoot();
     if (!item) return;
-    item.taken = true; scene.remove(item.mesh); tone(880, 0.08, 'sine', 0.12);
-    if (item.kind.startsWith('gun_')) {
-      const idx = THREE.MathUtils.clamp(parseInt(item.kind.split('_')[1], 10) || 1, 0, WEAPONS.length - 1);
+    item.taken = true;
+    if (item.dropRef) { item.dropRef.taken = true; scene.remove(item.dropRef.mesh); }
+    else scene.remove(item.mesh);
+    tone(880, 0.08, 'sine', 0.12);
+    if (item.kind.startsWith('drop_') || item.kind.startsWith('gun_')) {
+      const idx = item.meta?.idx ?? THREE.MathUtils.clamp(parseInt(item.kind.split('_')[1], 10) || 1, 0, WEAPONS.length - 1);
       player.w = idx; player.ammo[idx] = WEAPONS[idx].mag;
-      addFeed('Picked ' + WEAPONS[idx].name);
+      if (item.kind.startsWith('drop_')) { player.armor = 100; player.med++; addFeed('🪂 Airdrop: ' + WEAPONS[idx].name + ' + Armor'); }
+      else addFeed('Picked ' + WEAPONS[idx].name);
     } else if (item.kind === 'med') { player.med++; addFeed('+1 Medkit'); }
     else if (item.kind === 'armor') { player.armKit++; addFeed('+1 Armor Plate'); }
     else { player.ammo[player.w] = WEAPONS[player.w].mag; addFeed(WEAPONS[player.w].name + ' Ammo Refilled'); }
@@ -644,7 +712,23 @@
     if (mslCd > 0) mslCd -= dt;
     if (dropGrace > 0) dropGrace -= dt;
     if (hitTimer > 0) { hitTimer -= dt; if (hitTimer <= 0) $('hitMarker').style.display = 'none'; }
+    if (dropBannerTimer > 0) { dropBannerTimer -= dt; if (dropBannerTimer <= 0) $('dropBanner').style.display = 'none'; }
     recoilPitch = Math.max(0, recoilPitch - dt * 0.45);
+
+    dropTimer -= dt;
+    if (dropTimer <= 0 && airDrops.filter((d) => !d.taken).length < 3) {
+      dropTimer = 45;
+      spawnBgmiAirDrop(zone.x, zone.z);
+    }
+
+    airDrops.forEach((d) => {
+      if (d.taken || !d.mesh) return;
+      if (!d.landed) {
+        d.y -= 26 * dt;
+        if (d.y <= d.gndY + 1.4) { d.y = d.gndY + 1.4; d.landed = true; if (d.chute) d.chute.visible = false; }
+      }
+      d.mesh.position.set(d.x, d.y, d.z);
+    });
 
     let ix = jv.x, iy = jv.y;
     if (keys.a || keys.ArrowLeft) ix -= 1; if (keys.d || keys.ArrowRight) ix += 1;
@@ -657,7 +741,7 @@
     });
 
     lootItems.forEach((it) => {
-      if (!it.taken && it.mesh) {
+      if (!it.taken && it.mesh && !it.isAirDrop) {
         it.phase = (it.phase || 0) + dt * 2.4;
         it.mesh.rotation.y += dt * 1.2;
         it.mesh.position.y = it.y + Math.sin(it.phase) * 0.25;
@@ -803,13 +887,15 @@
     if (nearLoot) {
       $('pickTxt').textContent = 'PICK ' + nearLoot.meta.label + ' (G)';
       const svg = $('pickSvg');
-      svg.innerHTML = nearLoot.meta.code === 'GUN'
-        ? '<path d="M3 12h14l4-3v4l-4 2H9l-2 4H5l1-5H3z"></path>'
-        : nearLoot.meta.code === 'MED'
-          ? '<path d="M12 5v14M5 12h14"></path>'
-          : nearLoot.meta.code === 'ARM'
-            ? '<path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"></path>'
-            : '<rect x="5" y="4" width="14" height="16" rx="2"></rect>';
+      svg.innerHTML = nearLoot.meta.code === 'DROP'
+        ? '<path d="M12 2l7 4v6c0 5-3 8-7 10-4-2-7-5-7-10V6l7-4z"></path>'
+        : nearLoot.meta.code === 'GUN'
+          ? '<path d="M3 12h14l4-3v4l-4 2H9l-2 4H5l1-5H3z"></path>'
+          : nearLoot.meta.code === 'MED'
+            ? '<path d="M12 5v14M5 12h14"></path>'
+            : nearLoot.meta.code === 'ARM'
+              ? '<path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"></path>'
+              : '<rect x="5" y="4" width="14" height="16" rx="2"></rect>';
     }
 
     const mc = $('minimap').getContext('2d'); mc.fillStyle = '#143d59'; mc.fillRect(0, 0, 116, 116);
@@ -819,6 +905,11 @@
       const px = 58 + p.x * ms, pz = 58 + p.z * ms;
       mc.fillRect(px - 2, pz - 2, 4, 4);
       mc.fillText(p.name.split(' ')[0], px + 3, pz + 2);
+    });
+    airDrops.forEach((d) => {
+      if (d.taken) return;
+      const dx = 58 + d.x * ms, dz = 58 + d.z * ms;
+      mc.fillStyle = '#ef4444'; mc.beginPath(); mc.arc(dx, dz, 3.5, 0, Math.PI * 2); mc.fill();
     });
     alive.forEach((e) => { mc.fillStyle = e === player ? '#fff' : e.team === player.team ? '#22c55e' : '#ef4444'; mc.fillRect(58 + e.x * ms - 2, 58 + e.z * ms - 2, 4, 4); });
   }
