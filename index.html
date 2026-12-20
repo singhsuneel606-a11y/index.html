@@ -977,4 +977,324 @@
         v.speed = THREE.MathUtils.lerp(v.speed || 0, Math.abs(throttle) > 0.06 ? throttle * 94 : 0, dt * 1.8 * liftFactor);
         v.x = THREE.MathUtils.clamp(v.x + Math.sin(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
         v.z = THREE.MathUtils.clamp(v.z + Math.cos(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
-        if (v.mesh?.userData?.rotor) { v.mesh.userData.rotor.rotation.y += dt * 30; v.mesh.user
+        if (v.mesh?.userData?.rotor) { v.mesh.userData.rotor.rotation.y += dt * 30; v.mesh.userData.rotor2.rotation.y += dt * 30; }
+        v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.order = 'YXZ'; v.mesh.rotation.y = v.rot;
+        v.mesh.rotation.x = THREE.MathUtils.lerp(v.mesh.rotation.x, -v.speed * 0.0035, dt * 6);
+        v.mesh.rotation.z = THREE.MathUtils.lerp(v.mesh.rotation.z, steer * 0.25 * liftFactor, dt * 6);
+      } else if (v.type === 'jet') {
+        const targetSpd = throttle > 0.06 ? 190 : throttle < -0.06 ? 48 : Math.max(30, (v.speed || 0) * 0.985);
+        v.speed = THREE.MathUtils.lerp(v.speed || 0, targetSpd, dt * 1.6);
+        if (Math.abs(steer) > 0.06) v.rot -= steer * dt * 1.6;
+        v.vy = THREE.MathUtils.lerp(v.vy || 0, liftUp ? 62 : liftDown ? -44 : 0, dt * 3);
+        v.y = THREE.MathUtils.clamp(v.y + v.vy * dt, Math.max(WATER_LEVEL, getTerrainY(v.x, v.z)) + 1, 950);
+        v.x = THREE.MathUtils.clamp(v.x + Math.sin(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        v.z = THREE.MathUtils.clamp(v.z + Math.cos(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.order = 'YXZ'; v.mesh.rotation.y = v.rot;
+        v.mesh.rotation.z = THREE.MathUtils.lerp(v.mesh.rotation.z, steer * 0.45, dt * 5);
+      } else if (v.type === 'horse') {
+        v.speed = THREE.MathUtils.lerp(v.speed || 0, Math.abs(throttle) > 0.06 ? throttle * 78 : 0, dt * 2.4);
+        if (Math.abs(steer) > 0.06) v.rot -= steer * dt * 2.0;
+        v.vy = THREE.MathUtils.lerp(v.vy || 0, liftUp ? 36 : liftDown ? -28 : 0, dt * 3.5);
+        v.y = THREE.MathUtils.clamp(v.y + v.vy * dt, Math.max(WATER_LEVEL, getTerrainY(v.x, v.z)), 650);
+        v.x = THREE.MathUtils.clamp(v.x + Math.sin(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        v.z = THREE.MathUtils.clamp(v.z + Math.cos(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
+      } else {
+        const maxFwd = v.isBoat ? 64 : v.type === 'bike' ? 98 : v.type === 'buggy' ? 88 : v.type === 'scooter' ? 72 : 84;
+        if (throttle > 0.06) v.speed = THREE.MathUtils.lerp(v.speed || 0, throttle * maxFwd, dt * 2.8);
+        else if (throttle < -0.06) v.speed = THREE.MathUtils.lerp(v.speed || 0, throttle * 32, dt * 2.6);
+        else v.speed = (v.speed || 0) * Math.pow(0.25, dt);
+        const turnDir = (v.speed || 0) >= -1 ? 1 : -1;
+        if (Math.abs(steer) > 0.06) v.rot -= steer * dt * 2.35 * turnDir;
+        const nx = THREE.MathUtils.clamp(v.x + Math.sin(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        const nz = THREE.MathUtils.clamp(v.z + Math.cos(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        if (v.isBoat) {
+          if (!isWater(nx, nz)) v.speed *= -0.35;
+          else if (terrainSys?.checkBoatBridgeClearance) {
+            const chk = terrainSys.checkBoatBridgeClearance({ x: nx, z: nz });
+            if (!chk.allowed) { v.speed *= -0.25; addFeed('Bridge: ' + chk.reason); } else { v.x = nx; v.z = nz; }
+          } else { v.x = nx; v.z = nz; }
+          v.y = WATER_LEVEL;
+        } else {
+          v.x = nx; v.z = nz;
+          resolveObstacleCollisions(v, 4.4);
+          v.y = Math.max(WATER_LEVEL, getTerrainY(v.x, v.z));
+        }
+        v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
+      }
+      if (lookPid === null) camYaw = THREE.MathUtils.lerp(camYaw, v.rot, dt * 2.2);
+      player.x = v.x; player.y = v.y; player.z = v.z; player.rot = v.rot;
+      updateVehicleAudio(v);
+    } else if (player.alive) {
+      updateVehicleAudio(null);
+      let spd = 0;
+      if (im > 0.08) {
+        const mult = stance === 'prone' ? 0.35 : stance === 'crouch' ? 0.65 : adsOn ? 0.58 : 1.0;
+        spd = (isWater(player.x, player.z) ? 18 : 34) * mult;
+        const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -fz, rz = fx;
+        player.x = THREE.MathUtils.clamp(player.x + (rx * ix + fx * (-iy)) * spd * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        player.z = THREE.MathUtils.clamp(player.z + (rz * ix + fz * (-iy)) * spd * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        resolveObstacleCollisions(player, 2.2);
+        player.rot = Math.atan2(rx * ix + fx * (-iy), rz * ix + fz * (-iy));
+        footTimer -= dt; if (footTimer <= 0) { footTimer = isWater(player.x, player.z) ? 0.42 : 0.3; noise(0.05, 0.06, isWater(player.x, player.z) ? 1200 : 650); }
+      }
+      const gnd = getTerrainY(player.x, player.z);
+      if (airborne) { player.y += jumpVel * dt; jumpVel -= 36 * dt; if (player.y <= gnd) { player.y = gnd; airborne = false; jumpVel = 0; } }
+      else player.y = gnd;
+      player.mesh.scale.y = stance === 'prone' ? 0.4 : stance === 'crouch' ? 0.72 : 1.0;
+      player.mesh.position.set(player.x, player.y, player.z); player.mesh.rotation.y = player.rot;
+      gameplaySys?.animateSoldier?.(player, dt, spd, firing || keys[' ']);
+    }
+
+    if (firing || keys[' ']) fireWeapon();
+
+    let activeMeshes = 0;
+    for (const b of ents) {
+      if (!b.bot || !b.alive) continue;
+      const distPlayer = Math.hypot(b.x - player.x, b.z - player.z);
+      if (distPlayer < 360 && activeMeshes < 14) {
+        activeMeshes++;
+        if (!b.mesh) {
+          b.mesh = makeSoldier(b.appearance || { u: 0, h: 1, a: 1, sk: 1 }, b.team === player.team ? 0x22c55e : 0xef4444);
+          if (b.mesh) { b.mesh.position.set(b.x, b.y, b.z); gameplaySys?.setWeaponVisual?.(b, b.w); scene.add(b.mesh); }
+        }
+      } else if (b.mesh && distPlayer > 520) {
+        scene.remove(b.mesh); b.mesh = null;
+      }
+      botAI(b, dt, isProtected);
+    }
+
+    zone.r = Math.max(800, zone.r - 10 * dt);
+    if (zone.mesh) zone.mesh.scale.set(zone.r, 1, zone.r);
+    const outside = Math.hypot(player.x - zone.x, player.z - zone.z) > zone.r;
+    $('zoneWarn').style.display = outside ? 'block' : 'none';
+    if (outside && !isProtected) damageEnt(player, zone.dps * dt, null);
+
+    combatWorld?.update?.(dt);
+    terrainSys?.update?.(player);
+
+    const targetFov = adsOn ? 68 / (1 + (scopeLv - 1) * 0.65) : 68;
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 12); camera.updateProjectionMatrix();
+    const dist = player.v ? (player.v.type === 'jet' ? 52 : player.v.type === 'heli' ? 44 : 24) : 13;
+    const eye = player.v ? (player.v.isAir ? 15 : 8) : (stance === 'prone' ? 4 : stance === 'crouch' ? 6 : 8);
+    const lrx = -Math.cos(camYaw) * lean * 3, lrz = Math.sin(camYaw) * lean * 3;
+    camera.position.set(player.x - Math.sin(camYaw) * dist + lrx, player.y + eye + camPitch * 10 + recoilPitch * 12, player.z - Math.cos(camYaw) * dist + lrz);
+    camera.lookAt(player.x + Math.sin(camYaw) * 20 + lrx, player.y + 3 + recoilPitch * 16 - camPitch * 30, player.z + Math.cos(camYaw) * 20 + lrz);
+
+    $('hpFill').style.width = player.hp + '%'; $('arFill').style.width = player.armor + '%';
+    $('poiPill').textContent = getNearestPoiName(player.x, player.z);
+    const alive = ents.filter((e) => e.alive);
+    const aliveEnemies = alive.filter((e) => e.team !== player.team).length;
+    $('alTxt').textContent = alive.length; $('klTxt').textContent = kills;
+    if (player.alive && aliveEnemies === 0) { updateVehicleAudio(null); $('endTitle').textContent = 'WINNER WINNER DAL BAATI CHURMA!'; $('endStats').textContent = 'Kills: ' + kills; $('endScreen').classList.add('show'); }
+    const mm = Math.floor(matchTime / 60), ss = Math.floor(matchTime % 60);
+    $('zonePill').textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss + ' • Zone: ' + Math.round(zone.r) + 'm';
+    $('vehBtn').style.display = (player.v || vehicles.some((v) => Math.hypot(v.x - player.x, v.z - player.z) < 85)) ? 'flex' : 'none';
+    $('vehBtn').textContent = player.v ? 'EXIT' : 'DRIVE';
+    if (parachute.inPlane) { $('vehBtn').style.display = 'flex'; $('vehBtn').textContent = 'JUMP'; }
+
+    const nearLoot = getNearestLoot();
+    $('pickBtn').style.display = nearLoot ? 'flex' : 'none';
+    if (nearLoot) {
+      $('pickTxt').textContent = 'PICK ' + nearLoot.meta.label + ' (G)';
+      const svg = $('pickSvg');
+      svg.innerHTML = nearLoot.meta.code === 'DROP'
+        ? '<path d="M12 2l7 4v6c0 5-3 8-7 10-4-2-7-5-7-10V6l7-4z"></path>'
+        : nearLoot.meta.code === 'GUN'
+          ? '<path d="M3 12h14l4-3v4l-4 2H9l-2 4H5l1-5H3z"></path>'
+          : nearLoot.meta.code === 'MED'
+            ? '<path d="M12 5v14M5 12h14"></path>'
+            : nearLoot.meta.code === 'ARM'
+              ? '<path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"></path>'
+              : '<rect x="5" y="4" width="14" height="16" rx="2"></rect>';
+    }
+
+    const mc = $('minimap').getContext('2d'); mc.fillStyle = '#143d59'; mc.fillRect(0, 0, 116, 116);
+    const ms = 116 / (WORLD_HALF * 2); mc.fillStyle = '#7c623d'; mc.fillRect(4, 4, 108, 108);
+    mc.fillStyle = '#f4c430'; mc.font = 'bold 7px system-ui,sans-serif';
+    selectedMap.pois.forEach((p) => {
+      const px = 58 + p.x * ms, pz = 58 + p.z * ms;
+      mc.fillRect(px - 2, pz - 2, 4, 4);
+      mc.fillText(p.name.split(' ')[0], px + 3, pz + 2);
+    });
+    airDrops.forEach((d) => {
+      if (d.taken) return;
+      const dx = 58 + d.x * ms, dz = 58 + d.z * ms;
+      mc.fillStyle = '#ef4444'; mc.beginPath(); mc.arc(dx, dz, 3.5, 0, Math.PI * 2); mc.fill();
+    });
+    alive.forEach((e) => { mc.fillStyle = e === player ? '#fff' : e.team === player.team ? '#22c55e' : '#ef4444'; mc.fillRect(58 + e.x * ms - 2, 58 + e.z * ms - 2, 4, 4); });
+  }
+
+  function initPreview() {
+    if (!window.THREE) return;
+    try {
+      pvRenderer = new THREE.WebGLRenderer({ canvas: $('previewCanvas'), alpha: true, antialias: true });
+      pvRenderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+      pvScene = new THREE.Scene(); pvCam = new THREE.PerspectiveCamera(40, 1.2, 0.1, 50);
+      pvCam.position.set(0, 2.8, 8.2); pvCam.lookAt(0, 2.1, 0);
+      pvScene.add(new THREE.HemisphereLight(0xfff5e0, 0x3b4d2b, 1));
+      rebuildPreview();
+    } catch (_) {}
+  }
+  function rebuildPreview() {
+    if (!pvScene) return;
+    if (pvAvatar) pvScene.remove(pvAvatar);
+    pvAvatar = makeSoldier(cust, 0xf4c430);
+    if (pvAvatar) pvScene.add(pvAvatar);
+  }
+
+  function renderMapChips() {
+    const wrap = $('mapChips'); wrap.innerHTML = '';
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'chip on';
+    b.textContent = selectedMap.name;
+    wrap.appendChild(b);
+  }
+
+  function buildLobbyChips() {
+    renderMapChips();
+    BG_THEMES.forEach((bg, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (i === 0 ? ' on' : ''); b.textContent = bg.label;
+      b.onclick = () => { selectedBg = bg; document.querySelectorAll('#bgChips .chip').forEach((x) => x.classList.remove('on')); b.classList.add('on'); };
+      $('bgChips').appendChild(b);
+    });
+    MODES.forEach((m, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (i === 0 ? ' on' : ''); b.textContent = m.label;
+      b.onclick = () => { selectedMode = m; $('customRow').style.display = m.custom ? 'flex' : 'none'; $('teamSummary').textContent = m.teams + '×' + m.size; document.querySelectorAll('#modeChips .chip').forEach((x) => x.classList.remove('on')); b.classList.add('on'); };
+      $('modeChips').appendChild(b);
+    });
+    [['u', ['Army', 'Commando', 'Desert', 'Kurta']], ['h', ['None', 'Helmet', 'Turban', 'Cap']], ['a', ['No', 'Bag']], ['sk', ['Light', 'Wheat', 'Brown', 'Dark']]].forEach(([k, opts]) => {
+      const d = document.createElement('div'); d.className = 'chips';
+      opts.forEach((o, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (cust[k] === i ? ' on' : ''); b.textContent = o;
+        b.onclick = () => { cust[k] = i; d.querySelectorAll('.chip').forEach((x) => x.classList.remove('on')); b.classList.add('on'); rebuildPreview(); };
+        d.appendChild(b);
+      });
+      $('custPanel').appendChild(d);
+    });
+  }
+
+  function startGame() {
+    au();
+    if (!window.THREE) { showStatus('Three.js failed to load. Check internet/CDN.'); return; }
+    try {
+      if (!renderer) {
+        renderer = new THREE.WebGLRenderer({ canvas: $('gameCanvas'), antialias: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+        renderer.setSize(innerWidth, innerHeight);
+        addEventListener('resize', () => { if (renderer && camera) { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); } });
+      }
+      buildWorld();
+      state = 'play';
+      $('lobby').style.display = 'none';
+      $('hud').classList.add('show');
+    } catch (err) {
+      console.error(err);
+      showStatus('Match start error: ' + (err?.message || err));
+    }
+  }
+
+  function bindControls() {
+    $('startBtn').onclick = $('retryBtn').onclick = startGame;
+    $('lobbyBtn').onclick = $('endLobbyBtn').onclick = () => { state = 'menu'; updateVehicleAudio(null); cleanupWorld(); $('endScreen').classList.remove('show'); $('hud').classList.remove('show'); $('lobby').style.display = 'flex'; };
+    $('bgmBtn').onclick = $('hudBgmBtn').onclick = () => { bgmOn = !bgmOn; $('bgmBtn').textContent = bgmOn ? '🎵 BGM' : '🔇 Muted'; $('hudBgmBtn').textContent = bgmOn ? '🎵' : '🔇'; };
+    $('fsBtn').onclick = () => { try { document.documentElement.requestFullscreen(); } catch (_) {} };
+    $('adsBtn').onclick = toggleAds; $('scopeBtn').onclick = cycleScope; $('pickBtn').onclick = pickupLoot; $('dropBtn').onclick = dropLoot; $('healBtn').onclick = useHeal;
+    $('stBtn').onclick = cycleStance;
+    [['lnL', -1], ['lnR', 1]].forEach(([id, v]) => {
+      $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); leanBtn = v; });
+      ['pointerup', 'pointercancel'].forEach((ev) => $(id).addEventListener(ev, () => leanBtn = 0));
+    });
+
+    const jb = $('js'), kn = $('kn'); let jid = null;
+    function moveJoy(e) { const r = jb.getBoundingClientRect(); let x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2); const m = Math.hypot(x, y); if (m < 0.08) { jv.x = jv.y = 0; kn.style.transform = ''; return; } if (m > 1) { x /= m; y /= m; } jv.x = x; jv.y = y; kn.style.transform = `translate(${x * 36}px,${y * 36}px)`; }
+    jb.addEventListener('pointerdown', (e) => { e.preventDefault(); au(); jid = e.pointerId; try { jb.setPointerCapture(jid); } catch (_) {} moveJoy(e); });
+    jb.addEventListener('pointermove', (e) => { if (e.pointerId === jid) moveJoy(e); });
+    ['pointerup', 'pointercancel'].forEach((ev) => jb.addEventListener(ev, () => { jid = null; jv.x = jv.y = 0; kn.style.transform = ''; }));
+
+    const gc = $('gameCanvas');
+    gc.addEventListener('contextmenu', (e) => { e.preventDefault(); if (state === 'play') toggleAds(); });
+    gc.addEventListener('pointerdown', (e) => { if (state === 'play' && lookPid === null && e.clientX > innerWidth * 0.4) { lookPid = e.pointerId; lx = e.clientX; ly = e.clientY; try { gc.setPointerCapture(lookPid); } catch (_) {} } });
+    gc.addEventListener('pointermove', (e) => {
+      if (e.pointerId === lookPid) {
+        camYaw -= (e.clientX - lx) * 0.0065;
+        camPitch = THREE.MathUtils.clamp(camPitch + (e.clientY - ly) * 0.004, -0.55, 0.55);
+        lx = e.clientX; ly = e.clientY;
+      }
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) => gc.addEventListener(ev, () => { lookPid = null; }));
+
+    $('fireBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); au(); firing = true; });
+    ['pointerup', 'pointercancel'].forEach((ev) => $('fireBtn').addEventListener(ev, () => firing = false));
+    $('punchBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); au(); punch(); });
+    $('relBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); if (player && !player.v) { player.ammo[player.w] = WEAPONS[player.w].mag; updateHudLabels(); } });
+    $('vehBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); au(); toggleVehicle(); });
+    $('mslBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); au(); fireMissile(); });
+    $('upBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); flyUp = true; });
+    ['pointerup', 'pointercancel'].forEach((ev) => $('upBtn').addEventListener(ev, () => flyUp = false));
+    $('dnBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); flyDown = true; });
+    ['pointerup', 'pointercancel'].forEach((ev) => $('dnBtn').addEventListener(ev, () => flyDown = false));
+
+    addEventListener('keydown', (e) => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true;
+      if (state !== 'play') return;
+      if (k === 'f') toggleVehicle(); if (k === 'p') punch(); if (k === 'm') fireMissile(); if (k === 'g') pickupLoot(); if (k === 'b') dropLoot(); if (k === 'h') useHeal();
+      if (k === 'z') cycleStance(); if (k === 'x') toggleAds(); if (k === 'n') cycleScope();
+      if (k === ' ' && !airborne && !player.v && !parachute.active) { airborne = true; jumpVel = 16; }
+      if (k === 'r' && player && !player.v) { player.ammo[player.w] = WEAPONS[player.w].mag; updateHudLabels(); }
+    });
+    addEventListener('keyup', (e) => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
+  }
+
+  async function loadModulesBackground() {
+    const specs = [
+      ['terrain-50km.js', (m) => { Terrain50kmSystem = m.Terrain50kmSystem || null; }],
+      ['bgmi-detail-layer.js', (m) => { BgmiDetailLayer = m.BgmiDetailLayer || null; }],
+      ['combat-vehicles-world.js', (m) => { CombatVehiclesWorldSystem = m.CombatVehiclesWorldSystem || null; }],
+      ['real-gameplay.js', (m) => { RealGameplaySystem = m.RealGameplaySystem || null; }],
+      ['maps-rajasthan.js', (m) => {
+        makeLootSymbolTexture = m.makeLootSymbolTexture || null;
+        buildPoiLandmarks = m.buildPoiLandmarks || null;
+      }]
+    ];
+    const failed = [];
+    await Promise.allSettled(specs.map(async ([file, apply]) => {
+      try {
+        const mod = await import(`./${file}`);
+        apply(mod);
+      } catch (err) {
+        failed.push(file);
+        console.warn('Module load fallback:', file, err);
+      }
+    }));
+    if (failed.length) showStatus('Fallback active for: ' + failed.join(', '));
+    rebuildPreview();
+  }
+
+  let last = 0;
+  function loop(t) {
+    const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+    if (state === 'play' && renderer && scene && camera) {
+      try { update(dt); renderer.render(scene, camera); } catch (err) { console.error(err); }
+    } else if (pvRenderer && $('lobby').style.display !== 'none') {
+      const r = $('previewCanvas').parentElement.getBoundingClientRect();
+      if (r.width > 10 && r.height > 10) {
+        pvRenderer.setSize(r.width, r.height, false);
+        pvCam.aspect = r.width / r.height;
+        pvCam.updateProjectionMatrix();
+      }
+      if (pvAvatar) pvAvatar.rotation.y += 0.015;
+      pvRenderer.render(pvScene, pvCam);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  buildLobbyChips();
+  bindControls();
+  initPreview();
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  loadModulesBackground();
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
