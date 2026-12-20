@@ -73,8 +73,8 @@
   #mslBtn { right: 174px; bottom: 168px; width: 50px; height: 50px; display: none; background: #b45309; }
   #upBtn { right: 92px; bottom: 172px; width: 50px; height: 50px; display: none; background: #16a34a; }
   #dnBtn { right: 28px; bottom: 176px; width: 50px; height: 50px; display: none; background: #eab308; color: #111; }
-  #wbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; display: flex; gap: 4px; pointer-events: auto; }
-  .wslot { background: rgba(12,18,10,0.85); border: 1.5px solid rgba(255,255,255,0.22); border-radius: 8px; padding: 4px 8px; color: #fff; font-size: 10px; font-weight: 700; cursor: pointer; }
+  #wbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; max-width: 96vw; overflow-x: auto; display: flex; gap: 4px; pointer-events: auto; padding-bottom: 2px; }
+  .wslot { flex: 0 0 auto; background: rgba(12,18,10,0.85); border: 1.5px solid rgba(255,255,255,0.22); border-radius: 8px; padding: 4px 8px; color: #fff; font-size: 10px; font-weight: 700; cursor: pointer; }
   .wslot.on { border-color: var(--gold); background: rgba(244,196,48,0.25); }
 
   #endScreen { position: fixed; inset: 0; z-index: 90; display: none; background: rgba(8,12,6,0.92); flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px; }
@@ -197,10 +197,16 @@
     { label: 'Custom', teams: 5, size: 10, custom: true }
   ];
   const WEAPONS = [
-    { name: 'AK-47', dmg: 26, range: 240, cd: 0.16, mag: 30, recoil: 0.025 },
-    { name: 'M416', dmg: 22, range: 260, cd: 0.12, mag: 35, recoil: 0.017 },
-    { name: 'AWM', dmg: 92, range: 440, cd: 1.0, mag: 5, recoil: 0.085 },
-    { name: 'Pistol', dmg: 17, range: 140, cd: 0.22, mag: 15, recoil: 0.012 }
+    { name: 'AK-47', dmg: 28, range: 250, cd: 0.15, mag: 30, recoil: 0.024 },
+    { name: 'M416', dmg: 24, range: 270, cd: 0.11, mag: 35, recoil: 0.016 },
+    { name: 'SCAR-L', dmg: 25, range: 265, cd: 0.12, mag: 30, recoil: 0.015 },
+    { name: 'UMP45', dmg: 20, range: 185, cd: 0.095, mag: 25, recoil: 0.012 },
+    { name: 'DP-28', dmg: 34, range: 300, cd: 0.17, mag: 47, recoil: 0.028 },
+    { name: 'S12K', dmg: 68, range: 95, cd: 0.48, mag: 8, recoil: 0.065 },
+    { name: 'Kar98K', dmg: 84, range: 410, cd: 0.92, mag: 5, recoil: 0.075 },
+    { name: 'AWM', dmg: 98, range: 460, cd: 1.05, mag: 5, recoil: 0.085 },
+    { name: 'Groza', dmg: 31, range: 255, cd: 0.115, mag: 30, recoil: 0.022 },
+    { name: 'Pistol', dmg: 18, range: 145, cd: 0.2, mag: 15, recoil: 0.011 }
   ];
   const UNIFORMS = [0x4c5f32, 0x26292e, 0xc9a86b, 0xf2f0e6];
   const SKINS = [0xf1c9a5, 0xd9a273, 0xb27a4d, 0x7a4a2b];
@@ -247,9 +253,10 @@
     } catch (_) {}
   }
   function playShotSound(wIdx) {
-    if (wIdx === 2) { noise(0.2, 0.36, 3400); tone(150, 0.22, 'sawtooth', 0.22, 30); }
-    else if (wIdx === 0) { noise(0.12, 0.26, 1900); tone(140, 0.1, 'sawtooth', 0.18, 45); }
-    else if (wIdx === 1) { noise(0.08, 0.22, 2800); tone(210, 0.07, 'square', 0.11, 75); }
+    if (wIdx === 7 || wIdx === 6) { noise(0.2, 0.36, 3400); tone(150, 0.22, 'sawtooth', 0.22, 30); }
+    else if (wIdx === 5) { noise(0.24, 0.38, 1500); tone(110, 0.18, 'sawtooth', 0.24, 35); }
+    else if (wIdx === 0 || wIdx === 4 || wIdx === 8) { noise(0.12, 0.26, 1900); tone(140, 0.1, 'sawtooth', 0.18, 45); }
+    else if (wIdx === 1 || wIdx === 2) { noise(0.08, 0.22, 2800); tone(210, 0.07, 'square', 0.11, 75); }
     else { noise(0.06, 0.16, 2500); tone(270, 0.05, 'triangle', 0.12, 95); }
   }
   function updateVehicleAudio(veh) {
@@ -285,8 +292,26 @@
   }
   function startBgm() {
     if (bgmTimer) clearInterval(bgmTimer);
-    const notes = [110, 110, 130, 110, 146, 130, 110, 98];
-    bgmTimer = setInterval(() => { if (state === 'play' && bgmOn) tone(notes[bgmStep++ % notes.length], 0.16, 'sawtooth', 0.02, 72); }, 240);
+    const chord = [110, 146.83, 164.81, 130.81];
+    bgmTimer = setInterval(() => {
+      if (state !== 'play' || !bgmOn || !AC) return;
+      try {
+        const t = AC.currentTime;
+        const freq = chord[bgmStep++ % chord.length];
+        const osc = AC.createOscillator();
+        const flt = AC.createBiquadFilter();
+        const gain = AC.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(340, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.016, t + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+        osc.connect(flt); flt.connect(gain); gain.connect(AC.destination);
+        osc.start(t); osc.stop(t + 1.5);
+      } catch (_) {}
+    }, 1350);
   }
 
   function getTerrainY(x, z) {
@@ -345,15 +370,30 @@
   }
 
   function spawnLoot(cx, cz) {
-    const types = ['gun_m416', 'gun_awm', 'med', 'armor', 'ammo'];
-    for (let i = 0; i < 18; i++) {
-      const x = cx + (Math.random() - 0.5) * 480, z = cz + (Math.random() - 0.5) * 480;
-      const y = Math.max(0, getTerrainY(x, z)) + 1.2, kind = types[i % types.length];
-      const col = kind.startsWith('gun') ? 0xf97316 : kind === 'med' ? 0x22c55e : kind === 'armor' ? 0x38bdf8 : 0xf4c430;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.6), new THREE.MeshBasicMaterial({ color: col }));
-      m.position.set(x, y, z); scene.add(m);
-      lootItems.push({ x, y, z, kind, mesh: m, taken: false });
+    const kinds = ['gun_1', 'gun_2', 'gun_4', 'gun_5', 'gun_6', 'gun_8', 'med', 'armor', 'ammo'];
+    for (let i = 0; i < 42; i++) {
+      const x = cx + (Math.random() - 0.5) * 950, z = cz + (Math.random() - 0.5) * 950;
+      const y = Math.max(0, getTerrainY(x, z)) + 1.3, kind = kinds[i % kinds.length];
+      const col = kind.startsWith('gun_') ? 0xf97316 : kind === 'med' ? 0x22c55e : kind === 'armor' ? 0x38bdf8 : 0xf4c430;
+      const group = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, 1.9), new THREE.MeshBasicMaterial({ color: col }));
+      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 5.5, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55 }));
+      beacon.position.y = 3.1;
+      group.add(box, beacon);
+      group.position.set(x, y, z); scene.add(group);
+      lootItems.push({ x, y, z, kind, mesh: group, taken: false });
     }
+  }
+
+  function getNearestLoot() {
+    if (!player || !player.alive || player.v) return null;
+    let best = null, bestD = 32;
+    for (const it of lootItems) {
+      if (it.taken) continue;
+      const d = Math.hypot(it.x - player.x, it.z - player.z);
+      if (d < bestD) { bestD = d; best = it; }
+    }
+    return best;
   }
 
   function buildWorld() {
@@ -416,7 +456,7 @@
       const col = tm === player.team ? 0x22c55e : 0xef4444;
       const m = isNearby ? makeSoldier(app, col) : null;
       if (m) { m.position.set(x, y, z); scene.add(m); }
-      ents.push({ x, y, z, rot: 0, hp: 100, armor: 40, alive: true, bot: true, team: tm, mesh: m, appearance: app, cd: 1.5 + (i % 7) * 0.4, w: i % 3, v: null, ammo: [30, 35, 5, 15] });
+      ents.push({ x, y, z, rot: 0, hp: 100, armor: 40, alive: true, bot: true, team: tm, mesh: m, appearance: app, cd: 1.5 + (i % 7) * 0.4, w: i % 3, v: null, ammo: WEAPONS.map((w) => w.mag) });
     }
 
     terrainSys?.update?.(player);
@@ -476,22 +516,23 @@
     }
   }
   function pickupLoot() {
-    if (!player || !player.alive) return;
-    const item = lootItems.find((it) => !it.taken && Math.hypot(it.x - player.x, it.z - player.z) < 16);
+    const item = getNearestLoot();
     if (!item) return;
     item.taken = true; scene.remove(item.mesh); tone(880, 0.08, 'sine', 0.12);
-    if (item.kind === 'gun_m416') { player.w = 1; player.ammo[1] = WEAPONS[1].mag; addFeed('Picked M416'); }
-    else if (item.kind === 'gun_awm') { player.w = 2; player.ammo[2] = WEAPONS[2].mag; addFeed('Picked AWM'); }
-    else if (item.kind === 'med') { player.med++; addFeed('+1 Medkit'); }
+    if (item.kind.startsWith('gun_')) {
+      const idx = THREE.MathUtils.clamp(parseInt(item.kind.split('_')[1], 10) || 1, 0, WEAPONS.length - 1);
+      player.w = idx; player.ammo[idx] = WEAPONS[idx].mag;
+      addFeed('Picked ' + WEAPONS[idx].name);
+    } else if (item.kind === 'med') { player.med++; addFeed('+1 Medkit'); }
     else if (item.kind === 'armor') { player.armKit++; addFeed('+1 Armor Plate'); }
-    else { player.ammo[player.w] = WEAPONS[player.w].mag; addFeed('Ammo Refilled'); }
+    else { player.ammo[player.w] = WEAPONS[player.w].mag; addFeed(WEAPONS[player.w].name + ' Ammo Refilled'); }
     updateHudLabels();
   }
   function dropLoot() {
     if (!player || !player.alive || player.v) return;
     const w = WEAPONS[player.w];
     const x = player.x + Math.sin(player.rot) * 3.2, z = player.z + Math.cos(player.rot) * 3.2, y = Math.max(0, getTerrainY(x, z)) + 1.1;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.6), new THREE.MeshBasicMaterial({ color: 0xf4c430 }));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 1.8), new THREE.MeshBasicMaterial({ color: 0xf4c430 }));
     m.position.set(x, y, z); scene.add(m);
     lootItems.push({ x, y, z, kind: 'ammo', mesh: m, taken: false });
     player.ammo[player.w] = Math.max(0, player.ammo[player.w] - Math.min(10, player.ammo[player.w]));
@@ -507,8 +548,8 @@
   function toggleVehicle() {
     if (!player || parachute.active) return;
     if (player.v) { player.v.speed = 0; player.v = null; player.mesh.visible = true; $('upBtn').style.display = $('dnBtn').style.display = $('mslBtn').style.display = 'none'; updateVehicleAudio(null); return; }
-    const best = vehicles.find((v) => Math.hypot(v.x - player.x, v.z - player.z) < 38);
-    if (best) { player.v = best; player.mesh.visible = false; $('upBtn').style.display = $('dnBtn').style.display = best.isAir ? 'flex' : 'none'; $('mslBtn').style.display = (best.type === 'jet' || best.type === 'heli') ? 'flex' : 'none'; if (best.type === 'horse') noise(0.24, 0.14, 950, true); }
+    const best = vehicles.find((v) => Math.hypot(v.x - player.x, v.z - player.z) < 44);
+    if (best) { player.v = best; player.mesh.visible = false; $('upBtn').style.display = $('dnBtn').style.display = best.isAir ? 'flex' : 'none'; $('mslBtn').style.display = (best.type === 'jet' || best.type === 'heli') ? 'flex' : 'none'; if (best.type === 'horse') noise(0.24, 0.14, 950, true); addFeed('Entered ' + best.type.toUpperCase()); }
   }
   function toggleAds() { adsOn = !adsOn; $('scopeOverlay').classList.toggle('on', adsOn); updateHudLabels(); }
   function cycleScope() { const lv = [1, 2, 4, 6]; scopeLv = lv[(lv.indexOf(scopeLv) + 1) % lv.length]; $('scopeBtn').textContent = scopeLv + 'x'; updateHudLabels(); }
@@ -552,40 +593,56 @@
       else if (parachute.canopy) parachute.canopy.position.set(player.x, player.y + 5.5, player.z);
       player.mesh.position.set(player.x, player.y, player.z);
     } else if (player.v) {
-      const v = player.v, liftUp = flyUp || keys.e, liftDown = flyDown || keys.c;
-      if (v.type === 'heli' && gameplaySys?.updateHelicopter) {
-        gameplaySys.updateHelicopter(v, { ix, iy, up: liftUp, down: liftDown, keys }, dt, WORLD_HALF);
-      } else if (v.type === 'jet') {
-        v.speed = -iy > 0.08 ? Math.min(165, v.speed + dt * 110 * (-iy)) : v.speed * Math.pow(0.65, dt);
-        if (Math.abs(ix) > 0.08) v.rot -= ix * dt * 1.4;
-        v.vy = liftUp ? 52 : liftDown ? -38 : v.vy * 0.92;
-        v.y = Math.max(getTerrainY(v.x, v.z), Math.min(900, v.y + v.vy * dt));
+      const v = player.v, liftUp = !!(flyUp || keys.e), liftDown = !!(flyDown || keys.c);
+      const throttle = -iy, steer = ix;
+      if (v.type === 'heli') {
+        const gndY = Math.max(WATER_LEVEL, getTerrainY(v.x, v.z));
+        v.vy = THREE.MathUtils.lerp(v.vy || 0, liftUp ? 38 : liftDown ? -30 : 0, dt * 4);
+        v.y = THREE.MathUtils.clamp(v.y + v.vy * dt, gndY + 0.5, 650);
+        const liftFactor = v.y > gndY + 2 ? 1 : 0.45;
+        if (Math.abs(steer) > 0.06) v.rot -= steer * dt * 1.9 * liftFactor;
+        v.speed = THREE.MathUtils.lerp(v.speed || 0, Math.abs(throttle) > 0.06 ? throttle * 88 : 0, dt * 1.8 * liftFactor);
         v.x = THREE.MathUtils.clamp(v.x + Math.sin(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
         v.z = THREE.MathUtils.clamp(v.z + Math.cos(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
-        v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
+        if (v.mesh?.userData?.rotor) { v.mesh.userData.rotor.rotation.y += dt * 30; v.mesh.userData.rotor2.rotation.y += dt * 30; }
+        v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.order = 'YXZ'; v.mesh.rotation.y = v.rot;
+        v.mesh.rotation.x = THREE.MathUtils.lerp(v.mesh.rotation.x, -v.speed * 0.0035, dt * 6);
+        v.mesh.rotation.z = THREE.MathUtils.lerp(v.mesh.rotation.z, steer * 0.25 * liftFactor, dt * 6);
+      } else if (v.type === 'jet') {
+        const targetSpd = throttle > 0.06 ? 175 : throttle < -0.06 ? 45 : Math.max(25, (v.speed || 0) * 0.985);
+        v.speed = THREE.MathUtils.lerp(v.speed || 0, targetSpd, dt * 1.6);
+        if (Math.abs(steer) > 0.06) v.rot -= steer * dt * 1.6;
+        v.vy = THREE.MathUtils.lerp(v.vy || 0, liftUp ? 58 : liftDown ? -42 : 0, dt * 3);
+        v.y = THREE.MathUtils.clamp(v.y + v.vy * dt, Math.max(WATER_LEVEL, getTerrainY(v.x, v.z)) + 1, 920);
+        v.x = THREE.MathUtils.clamp(v.x + Math.sin(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        v.z = THREE.MathUtils.clamp(v.z + Math.cos(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
+        v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.order = 'YXZ'; v.mesh.rotation.y = v.rot;
+        v.mesh.rotation.z = THREE.MathUtils.lerp(v.mesh.rotation.z, steer * 0.45, dt * 5);
       } else if (v.type === 'horse') {
-        v.speed = -iy > 0.08 ? Math.min(72, v.speed + dt * 55 * (-iy)) : v.speed * Math.pow(0.45, dt);
-        if (Math.abs(ix) > 0.08) v.rot -= ix * dt * 1.7;
-        v.vy = liftUp ? 34 : liftDown ? -26 : v.vy * 0.9;
-        v.y = Math.max(getTerrainY(v.x, v.z), Math.min(650, v.y + v.vy * dt));
+        v.speed = THREE.MathUtils.lerp(v.speed || 0, Math.abs(throttle) > 0.06 ? throttle * 78 : 0, dt * 2.4);
+        if (Math.abs(steer) > 0.06) v.rot -= steer * dt * 2.0;
+        v.vy = THREE.MathUtils.lerp(v.vy || 0, liftUp ? 36 : liftDown ? -28 : 0, dt * 3.5);
+        v.y = THREE.MathUtils.clamp(v.y + v.vy * dt, Math.max(WATER_LEVEL, getTerrainY(v.x, v.z)), 650);
         v.x = THREE.MathUtils.clamp(v.x + Math.sin(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
         v.z = THREE.MathUtils.clamp(v.z + Math.cos(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
         v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
       } else {
-        const maxS = v.isBoat ? 48 : v.type === 'bike' ? 78 : v.type === 'buggy' ? 70 : v.type === 'scooter' ? 56 : 64;
-        if (-iy > 0.08) v.speed = Math.min(maxS, v.speed + dt * 58 * (-iy));
-        else if (-iy < -0.08) v.speed = Math.max(-22, v.speed + dt * 45 * (-iy));
-        else v.speed *= Math.pow(0.3, dt);
-        if (Math.abs(ix) > 0.08) v.rot -= ix * dt * 2.0;
-        v.y = v.isBoat ? WATER_LEVEL : getTerrainY(v.x, v.z);
+        const maxFwd = v.isBoat ? 64 : v.type === 'bike' ? 98 : v.type === 'buggy' ? 88 : v.type === 'scooter' ? 72 : 84;
+        if (throttle > 0.06) v.speed = THREE.MathUtils.lerp(v.speed || 0, throttle * maxFwd, dt * 2.8);
+        else if (throttle < -0.06) v.speed = THREE.MathUtils.lerp(v.speed || 0, throttle * 32, dt * 2.6);
+        else v.speed = (v.speed || 0) * Math.pow(0.25, dt);
+        const turnDir = (v.speed || 0) >= -1 ? 1 : -1;
+        if (Math.abs(steer) > 0.06) v.rot -= steer * dt * 2.35 * turnDir;
         const nx = THREE.MathUtils.clamp(v.x + Math.sin(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
         const nz = THREE.MathUtils.clamp(v.z + Math.cos(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
         if (v.isBoat && terrainSys?.checkBoatBridgeClearance) {
           const chk = terrainSys.checkBoatBridgeClearance({ x: nx, z: nz });
           if (!chk.allowed) { v.speed *= -0.25; addFeed('Bridge: ' + chk.reason); } else { v.x = nx; v.z = nz; }
         } else { v.x = nx; v.z = nz; }
+        v.y = v.isBoat ? WATER_LEVEL : getTerrainY(v.x, v.z);
         v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
       }
+      camYaw = THREE.MathUtils.lerp(camYaw, v.rot, dt * 2.2);
       player.x = v.x; player.y = v.y; player.z = v.z; player.rot = v.rot;
       updateVehicleAudio(v);
     } else if (player.alive) {
@@ -654,9 +711,17 @@
     if (player.alive && aliveEnemies === 0) { updateVehicleAudio(null); $('endTitle').textContent = 'WINNER WINNER DAL BAATI CHURMA!'; $('endStats').textContent = 'Kills: ' + kills; $('endScreen').classList.add('show'); }
     const mm = Math.floor(matchTime / 60), ss = Math.floor(matchTime % 60);
     $('zonePill').textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss + ' • Zone: ' + Math.round(zone.r) + 'm';
-    $('vehBtn').style.display = (player.v || vehicles.some((v) => Math.hypot(v.x - player.x, v.z - player.z) < 38)) ? 'flex' : 'none';
+    $('vehBtn').style.display = (player.v || vehicles.some((v) => Math.hypot(v.x - player.x, v.z - player.z) < 44)) ? 'flex' : 'none';
     $('vehBtn').textContent = player.v ? 'EXIT' : 'DRIVE';
-    $('pickBtn').style.display = lootItems.some((it) => !it.taken && Math.hypot(it.x - player.x, it.z - player.z) < 16) ? 'block' : 'none';
+
+    const nearLoot = getNearestLoot();
+    $('pickBtn').style.display = nearLoot ? 'block' : 'none';
+    if (nearLoot) {
+      const lbl = nearLoot.kind.startsWith('gun_')
+        ? WEAPONS[THREE.MathUtils.clamp(parseInt(nearLoot.kind.split('_')[1], 10) || 1, 0, WEAPONS.length - 1)].name
+        : nearLoot.kind.toUpperCase();
+      $('pickBtn').textContent = 'PICK ' + lbl + ' (G)';
+    }
 
     const mc = $('minimap').getContext('2d'); mc.fillStyle = '#143d59'; mc.fillRect(0, 0, 104, 104);
     const ms = 104 / (WORLD_HALF * 2); mc.fillStyle = '#2d5a34'; mc.fillRect(4, 4, 96, 96);
