@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <title>MSAONU ARMY 3D - Tactical Battle Royale</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#172112">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root {
@@ -28,7 +33,6 @@
   #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 149; }
 
-  /* 1. Portrait Mode Overlay (Inline SVG Military Simulation Poster) */
   #rotatePrompt {
     position: fixed; inset: 0; z-index: 200; background: #0d120a;
     display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -59,7 +63,6 @@
   .rot-icon { font-size: 46px; animation: tiltPhone 1.8s ease-in-out infinite; }
   @keyframes tiltPhone { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-90deg)} }
 
-  /* Buttons & Inputs */
   .btn {
     border: 1px solid var(--line); background: rgba(28, 38, 22, 0.92); color: var(--txt);
     border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 700;
@@ -77,7 +80,6 @@
   }
   .inp:focus { border-color: var(--gold); }
 
-  /* 2. Horizontal Two-Column Lobby */
   #lobby {
     position: fixed; inset: 0; z-index: 50;
     background: radial-gradient(circle at 28% 22%, rgba(168,112,48,0.85), rgba(16,14,10,0.96));
@@ -148,7 +150,6 @@
     flex-shrink: 0;
   }
 
-  /* Mic Indicator */
   .mic-pill {
     display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
     padding: 4px 8px; border-radius: 999px; background: rgba(0,0,0,0.52);
@@ -156,11 +157,11 @@
   }
   .mic-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
   .mic-dot.live { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: pulseDot 1s infinite; }
+  .mic-dot.muted { background: #ef4444; }
   .mic-bar { width: 28px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.18); overflow: hidden; }
   .mic-fill { height: 100%; width: 0%; background: #22c55e; transition: width .06s linear; }
   @keyframes pulseDot { 0%,100%{opacity:1} 50%{opacity:.45} }
 
-  /* Modals */
   .modal-bg {
     position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.74);
     display: none; align-items: center; justify-content: center; padding: 14px;
@@ -174,7 +175,6 @@
   .modal.wide { width: min(760px, 96vw); }
   .modal h2 { margin: 0 0 10px; color: var(--gold); font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
 
-  /* Owner Dashboard & Chat */
   .owner-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,0.3); }
   .owner-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
   .owner-table th, .owner-table td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); white-space: nowrap; }
@@ -188,7 +188,6 @@
   .chat-msg small { display: block; font-size: 9px; color: var(--muted); margin-top: 2px; }
   .unread-dot { display: inline-block; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 99px; background: #ef4444; color: #fff; font-size: 9px; font-weight: 800; text-align: center; line-height: 15px; margin-left: 3px; }
 
-  /* In-Game HUD */
   #hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: none; }
   #hud.show { display: block; }
   .hud-top {
@@ -227,13 +226,19 @@
     display: flex; flex-direction: column; gap: 3px; font-size: 11px; pointer-events: none;
   }
   .kf-item { background: rgba(0,0,0,0.62); border-left: 3px solid var(--gold); padding: 3px 8px; border-radius: 4px; }
+  #voiceBanner {
+    position: fixed; top: calc(108px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    background: rgba(12, 20, 12, 0.8); border: 1px solid rgba(34,197,94,0.45);
+    border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 800;
+    color: #bbf7d0; display: none; z-index: 24;
+  }
   #minimap {
     width: 96px; height: 96px; border-radius: 10px; border: 2px solid var(--line);
     background: #143d59; cursor: pointer; pointer-events: auto;
   }
   #minimap.big { width: 176px; height: 176px; }
 
-  /* Floating 3D Ground Loot Labels */
   #lootLabels { position: fixed; inset: 0; pointer-events: none; z-index: 16; overflow: hidden; }
   .loot-lbl {
     position: absolute; transform: translate(-50%, -100%);
@@ -252,7 +257,6 @@
     cursor: pointer;
   }
 
-  /* Crosshair & Smart Auto-Aim Lock Diamond */
   #crosshair {
     position: fixed; left: 50%; top: 50%; width: 22px; height: 22px;
     transform: translate(-50%, -50%); pointer-events: none; z-index: 19;
@@ -266,7 +270,6 @@
     display: none; z-index: 18; box-shadow: 0 0 10px rgba(239,68,68,0.85);
   }
 
-  /* Virtual Joystick */
   #js {
     position: fixed; left: calc(20px + env(safe-area-inset-left, 0px));
     bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -281,7 +284,6 @@
     box-shadow: 0 4px 10px rgba(0,0,0,0.45); pointer-events: none;
   }
 
-  /* Action Buttons */
   .act {
     position: fixed; border-radius: 50%; border: 2px solid rgba(255,255,255,0.88);
     color: #fff; font-weight: 800; font-size: 11px; pointer-events: auto; touch-action: none;
@@ -326,7 +328,6 @@
     width: 48px; height: 48px; display: none; background: rgba(234, 179, 8, 0.9); color: #111;
   }
 
-  /* Bottom-Center Gun Slot Bar */
   #wbar {
     position: fixed; left: 50%; transform: translateX(-50%);
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
@@ -340,7 +341,6 @@
   .wslot.on { border-color: var(--gold); background: rgba(244, 196, 48, 0.25); color: #fff; }
   .wslot small { display: block; color: var(--muted); font-size: 9px; }
 
-  /* Victory / Game Over Screen */
   #endScreen {
     position: fixed; inset: 0; z-index: 150; display: none;
     background: rgba(8, 12, 6, 0.92); flex-direction: column; align-items: center;
@@ -355,7 +355,6 @@
 <canvas id="gameCanvas"></canvas>
 <canvas id="confetti"></canvas>
 
-<!-- 1. Portrait Mode Rotate Overlay (No Other Game Brand Names) -->
 <div id="rotatePrompt" class="active">
   <svg class="rot-poster" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
@@ -438,7 +437,6 @@
   </div>
 </div>
 
-<!-- 2. Horizontal Two-Column Lobby -->
 <div id="lobby">
   <div class="lobby-top">
     <div class="brand">
@@ -448,7 +446,7 @@
     <div class="top-actions">
       <div class="mic-pill">
         <span class="mic-dot" id="lobbyMicDot"></span>
-        <button id="lobbyMicBtn" type="button" style="background:none;border:0;color:#fff;font-size:11px;font-weight:700;cursor:pointer;padding:0">🎙️ Mic Off</button>
+        <button id="lobbyMicBtn" type="button" style="background:none;border:0;color:#fff;font-size:11px;font-weight:700;cursor:pointer;padding:0">🎙️ Voice Off</button>
         <div class="mic-bar"><div class="mic-fill" id="lobbyMicFill"></div></div>
       </div>
       <button class="btn" id="inboxTopBtn" type="button" onclick="openInboxModal()">📩 Inbox</button>
@@ -478,12 +476,10 @@
         <div class="sec-title"><span>Select 4×4 KM Map</span></div>
         <div class="chips" id="mapChips"></div>
       </div>
-
       <div class="sec">
         <div class="sec-title"><span>Background / Time &amp; Weather</span></div>
         <div class="chips" id="bgChips"></div>
       </div>
-
       <div class="sec">
         <div class="sec-title"><span>Team War Mode</span><span id="teamInfo" style="color:var(--muted)">50×1</span></div>
         <div class="chips" id="modeChips"></div>
@@ -492,18 +488,15 @@
           <label style="font-size:11px">Size <input id="custSize" class="inp" type="number" min="1" max="25" value="10" style="width:58px"></label>
         </div>
       </div>
-
       <div class="sec">
         <div class="sec-title"><span>Customize Soldier (Live 3D)</span></div>
         <div id="custPanel" style="display:grid;gap:5px"></div>
       </div>
-
       <button id="startBtn" class="btn btn-gold" type="button" onclick="startMatch()">खेलना शुरू करो / START MATCH</button>
     </div>
   </div>
 </div>
 
-<!-- 3. Account Modal -->
 <div id="acctModal" class="modal-bg">
   <div class="modal">
     <h2>
@@ -516,9 +509,9 @@
       <button class="btn" type="button" onclick="continueAsGuest()">Guest</button>
     </div>
     <div style="display:grid;gap:8px">
-      <input id="acUser" class="inp" type="text" placeholder="Username / खिलाड़ी का नाम" style="display:none">
-      <input id="acEmail" class="inp" type="text" placeholder="Callsign or Email">
-      <input id="acPass" class="inp" type="password" placeholder="Password">
+      <input id="acUser" class="inp" type="text" placeholder="Username / खिलाड़ी का नाम" autocomplete="off" style="display:none">
+      <input id="acEmail" class="inp" type="text" placeholder="Callsign or Email" autocomplete="off">
+      <input id="acPass" class="inp" type="password" placeholder="Password" autocomplete="new-password">
       <button class="btn btn-gold" type="button" id="acSubmitBtn" onclick="submitAccount()">Login</button>
       <div id="acMsg" style="font-size:12px;color:var(--ok);min-height:16px"></div>
     </div>
@@ -529,26 +522,24 @@
   </div>
 </div>
 
-<!-- 4. Owner PIN Login Modal -->
 <div id="ownerPinModal" class="modal-bg">
   <div class="modal" style="width:min(360px,94vw)">
     <h2>
-      <span>👑 Owner Login / मालिक लॉगिन</span>
+      <span>👑 Single Owner Login</span>
       <button class="btn" type="button" onclick="closeOwnerPinModal()">✕</button>
     </h2>
     <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">
-      Only the game owner can access the Supervision Dashboard (ID: <b style="color:var(--gold)">OWNER-SUNIL</b>).
+      Only 1 owner account exists (<b style="color:var(--gold)">OWNER-SUNIL</b>). Enter exact Secret PIN.
     </p>
     <div style="display:grid;gap:8px">
-      <input id="ownerIdInp" class="inp" type="text" value="OWNER-SUNIL" placeholder="Owner ID">
-      <input id="ownerPinInp" class="inp" type="password" placeholder="Secret PIN (default 2026)">
+      <input id="ownerIdInp" class="inp" type="text" value="" placeholder="Enter Owner ID" autocomplete="off">
+      <input id="ownerPinInp" class="inp" type="password" value="" placeholder="Secret PIN" autocomplete="new-password">
       <button class="btn btn-gold" type="button" onclick="submitOwnerLogin()">Verify &amp; Open Dashboard</button>
       <div id="ownerPinMsg" style="font-size:12px;color:var(--bad);min-height:16px"></div>
     </div>
   </div>
 </div>
 
-<!-- 5. Owner Supervision Dashboard Modal -->
 <div id="ownerDashModal" class="modal-bg">
   <div class="modal wide">
     <h2>
@@ -561,7 +552,7 @@
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12px">
       <span id="ownerSummaryTxt" style="color:var(--muted)">Total Players: 0</span>
       <div style="display:flex;gap:5px;align-items:center">
-        <input id="newOwnerPinInp" class="inp" type="password" placeholder="New PIN (4+)" style="width:110px">
+        <input id="newOwnerPinInp" class="inp" type="password" placeholder="New PIN (4+)" autocomplete="new-password" style="width:110px">
         <button class="btn" type="button" onclick="changeOwnerPin()">Change PIN</button>
       </div>
     </div>
@@ -579,7 +570,6 @@
   </div>
 </div>
 
-<!-- 6. Send Reward Modal -->
 <div id="rewardModal" class="modal-bg">
   <div class="modal" style="width:min(380px,94vw)">
     <h2>
@@ -600,7 +590,6 @@
   </div>
 </div>
 
-<!-- 7. 1-on-1 Chat / Inbox Modal -->
 <div id="chatModal" class="modal-bg">
   <div class="modal" style="width:min(440px,95vw)">
     <h2>
@@ -615,7 +604,6 @@
   </div>
 </div>
 
-<!-- 8. In-Game HUD -->
 <div id="hud">
   <div class="hud-top">
     <div class="hud-group">
@@ -626,6 +614,7 @@
       <div class="mic-pill">
         <span class="mic-dot" id="hudMicDot"></span>
         <button id="hudMicBtn" type="button" style="background:none;border:0;color:#fff;font-size:11px;font-weight:700;cursor:pointer;padding:0">🎙️</button>
+        <button id="hudMuteBtn" type="button" onclick="toggleVoiceMute()" style="background:none;border:0;color:#fde68a;font-size:11px;font-weight:700;cursor:pointer;padding:0">🔊</button>
         <div class="mic-bar"><div class="mic-fill" id="hudMicFill"></div></div>
       </div>
       <button class="btn" id="bgmBtn" type="button" style="padding:5px 8px;font-size:12px" onclick="toggleBgm()">🎵</button>
@@ -640,6 +629,7 @@
   <div id="zoneWarn">⚠️ OUTSIDE ZONE — MOVE INSIDE!</div>
   <div id="zoneVignette"></div>
   <div id="killFeed"></div>
+  <div id="voiceBanner">🎙️ Live Squad Voice Active</div>
   <div id="lootLabels"></div>
   <button id="pickBtn" type="button" onclick="pickupNearbyLoot()">PICK</button>
   <div id="crosshair"></div>
@@ -658,7 +648,6 @@
   <div id="wbar"></div>
 </div>
 
-<!-- 9. Victory / Game Over Screen -->
 <div id="endScreen">
   <div id="thaliWrap" style="display:none">
     <svg width="168" height="124" viewBox="0 0 168 124" aria-label="Rajasthani Dal Baati Churma Thali">
@@ -687,9 +676,6 @@
 
   function $(id) { return document.getElementById(id); }
 
-  // =========================================================================
-  // 1. CONFIG, MAPS, BACKGROUND PRESETS, TEAM MODES & WEAPONS
-  // =========================================================================
   var lang = 'hi';
   var MAPS = [
     { id: 'rajasthan', name: 'Rajasthan Desert', hi: 'राजस्थान रेगिस्तान', ground: 0xc29b61, accent: 0x6b7c32, water: 0x2f7ea1 },
@@ -736,12 +722,10 @@
   var selectedMode = MODES[0];
   var cust = { u: 0, h: 2, hr: 0, a: 1, sk: 1 };
 
-  // =========================================================================
-  // 2. ACCOUNTS, OWNER SUPERVISION & CHAT (localStorage)
-  // =========================================================================
-  var STORAGE_KEY = 'msaonu_army_clean_v2';
-  var REGISTRY_KEY = 'msaonu_army_registry_v2';
-  var OWNER_PIN_KEY = 'msaonu_army_owner_pin_v2';
+  // Single Owner Config (never exposed in player signup/login)
+  var STORAGE_KEY = 'msaonu_army_clean_v3';
+  var REGISTRY_KEY = 'msaonu_army_registry_v3';
+  var OWNER_PIN_HASH_KEY = 'msaonu_army_owner_pin_hash_v3';
   var OWNER_ID = 'OWNER-SUNIL';
   var DEFAULT_OWNER_PIN = '2026';
 
@@ -752,22 +736,40 @@
   var chatTargetId = null;
   var chatAsOwner = false;
 
-  function getOwnerPin() {
-    try { return localStorage.getItem(OWNER_PIN_KEY) || DEFAULT_OWNER_PIN; } catch (e) { return DEFAULT_OWNER_PIN; }
+  function hashPin(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+  function getOwnerPinHash() {
+    try {
+      var saved = localStorage.getItem(OWNER_PIN_HASH_KEY);
+      if (saved) return saved;
+    } catch (e) {}
+    return hashPin(DEFAULT_OWNER_PIN);
   }
   function setOwnerPin(pin) {
-    try { localStorage.setItem(OWNER_PIN_KEY, pin); } catch (e) {}
+    try { localStorage.setItem(OWNER_PIN_HASH_KEY, hashPin(pin)); } catch (e) {}
   }
+  function verifyOwnerPin(pin) {
+    if (!pin || pin.length < 4) return false;
+    return hashPin(pin) === getOwnerPinHash();
+  }
+
   function loadRegistry() {
     var list = [];
     try {
       var raw = localStorage.getItem(REGISTRY_KEY);
       if (raw) list = JSON.parse(raw);
     } catch (e) {}
-    return Array.isArray(list) ? list : [];
+    return Array.isArray(list) ? list.filter(function (p) { return p && p.id !== OWNER_ID; }) : [];
   }
   function saveRegistry(list) {
-    try { localStorage.setItem(REGISTRY_KEY, JSON.stringify(list)); } catch (e) {}
+    var clean = (list || []).filter(function (p) { return p && p.id !== OWNER_ID; });
+    try { localStorage.setItem(REGISTRY_KEY, JSON.stringify(clean)); } catch (e) {}
   }
   function calcLevel(p) { return 1 + Math.floor(((p.kills || 0) + (p.wins || 0) * 5) / 5); }
   function calcTier(p) {
@@ -779,7 +781,7 @@
     return 'Silver';
   }
   function syncUserToRegistry(u) {
-    if (!u || !u.id) return;
+    if (!u || !u.id || u.id === OWNER_ID) return;
     var reg = loadRegistry();
     var idx = -1;
     for (var i = 0; i < reg.length; i++) {
@@ -797,10 +799,10 @@
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) currentUser = JSON.parse(raw);
     } catch (e) {}
-    if (!currentUser) {
+    if (!currentUser || currentUser.id === OWNER_ID) {
       currentUser = {
         name: 'Guest Soldier',
-        email: 'guest@msaonu.army',
+        email: '',
         id: 'MSA-' + Math.floor(1000 + Math.random() * 8999),
         matches: 0, wins: 0, kills: 0, coins: 0,
         messages: [], unreadPlayer: 0
@@ -819,14 +821,16 @@
     updateProfileUI();
   }
   function saveAccount() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentUser)); } catch (e) {}
-    syncUserToRegistry(currentUser);
+    if (currentUser && currentUser.id !== OWNER_ID) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentUser)); } catch (e) {}
+      syncUserToRegistry(currentUser);
+    }
     updateProfileUI();
   }
   function updateProfileUI() {
     var lv = calcLevel(currentUser);
     var tier = calcTier(currentUser);
-    $('profName').innerHTML = (isOwnerLoggedIn ? '👑 ' : '') + currentUser.name + ' <span class="rank-badge">' + tier + '</span>';
+    $('profName').innerHTML = (isOwnerLoggedIn ? '👑 ' + OWNER_ID + ' (' + currentUser.name + ')' : currentUser.name) + ' <span class="rank-badge">' + tier + '</span>';
     $('profMeta').textContent = 'ID: ' + currentUser.id + ' • Lv.' + lv + ' • 🪙 ' + (currentUser.coins || 0);
     $('profStats').textContent = 'W:' + currentUser.wins + ' | K:' + currentUser.kills + ' | M:' + currentUser.matches;
     $('modalStatsText').textContent = 'Matches: ' + currentUser.matches + ' | Wins: ' + currentUser.wins + ' | Kills: ' + currentUser.kills + ' | Coins: ' + (currentUser.coins || 0);
@@ -834,7 +838,13 @@
     $('ownerTopBtn').textContent = isOwnerLoggedIn ? '👑 Dashboard' : '👑 Owner';
   }
 
-  window.openAccountModal = function () { $('acctModal').classList.add('open'); $('acMsg').textContent = ''; };
+  window.openAccountModal = function () {
+    $('acEmail').value = '';
+    $('acPass').value = '';
+    $('acUser').value = '';
+    $('acMsg').textContent = '';
+    $('acctModal').classList.add('open');
+  };
   window.closeAccountModal = function () { $('acctModal').classList.remove('open'); };
   window.setAcctTab = function (t) {
     acctTab = t;
@@ -845,14 +855,12 @@
   };
   window.continueAsGuest = function () {
     currentUser = {
-      name: 'Guest Soldier', email: 'guest@msaonu.army',
+      name: 'Guest Soldier', email: '',
       id: 'MSA-' + Math.floor(1000 + Math.random() * 8999),
-      matches: currentUser ? currentUser.matches : 0,
-      wins: currentUser ? currentUser.wins : 0,
-      kills: currentUser ? currentUser.kills : 0,
-      coins: currentUser ? (currentUser.coins || 0) : 0,
+      matches: 0, wins: 0, kills: 0, coins: 0,
       messages: [], unreadPlayer: 0
     };
+    isOwnerLoggedIn = false;
     saveAccount();
     $('acMsg').style.color = '#4ade80';
     $('acMsg').textContent = 'Guest mode active!';
@@ -861,38 +869,69 @@
   window.submitAccount = function () {
     var u = ($('acUser').value || '').trim();
     var em = ($('acEmail').value || '').trim();
-    if (!em) { $('acMsg').style.color = '#f87171'; $('acMsg').textContent = 'Enter Callsign or Email.'; return; }
-    var name = u || em.split('@')[0];
-    var existing = null;
-    if (acctTab === 'login') {
-      var reg = loadRegistry();
-      for (var i = 0; i < reg.length; i++) {
-        if (reg[i].email === em || (reg[i].name || '').toLowerCase() === em.toLowerCase()) { existing = reg[i]; break; }
-      }
+    var pw = ($('acPass').value || '').trim();
+    if (!em || !pw) {
+      $('acMsg').style.color = '#f87171';
+      $('acMsg').textContent = 'Email/Callsign aur Password dono zaroori hain.';
+      return;
     }
-    if (existing) currentUser = Object.assign({}, existing);
-    else {
+    if (em.toUpperCase() === OWNER_ID || (u && u.toUpperCase() === OWNER_ID)) {
+      $('acMsg').style.color = '#f87171';
+      $('acMsg').textContent = 'Owner ID yahan se login nahi hota. 👑 Owner button use karo.';
+      return;
+    }
+    var pwHash = hashPin(pw);
+    var reg = loadRegistry();
+    var existing = null;
+    for (var i = 0; i < reg.length; i++) {
+      if (reg[i].email === em) { existing = reg[i]; break; }
+    }
+    if (acctTab === 'login') {
+      if (!existing || existing.pwHash !== pwHash) {
+        $('acMsg').style.color = '#f87171';
+        $('acMsg').textContent = 'Invalid email ya password.';
+        return;
+      }
+      currentUser = Object.assign({}, existing);
+    } else {
+      if (existing) {
+        $('acMsg').style.color = '#f87171';
+        $('acMsg').textContent = 'Ye account pehle se bana hai. Login karo.';
+        return;
+      }
       currentUser = {
-        name: name, email: em, id: 'MSA-' + Math.floor(1000 + Math.random() * 8999),
+        name: u || em.split('@')[0],
+        email: em,
+        pwHash: pwHash,
+        id: 'MSA-' + Math.floor(1000 + Math.random() * 8999),
         matches: 0, wins: 0, kills: 0, coins: 0, messages: [], unreadPlayer: 0
       };
     }
+    isOwnerLoggedIn = false;
     saveAccount();
     $('acMsg').style.color = '#4ade80';
     $('acMsg').textContent = acctTab === 'signup' ? 'Account created!' : 'Logged in as ' + currentUser.name + '!';
     setTimeout(closeAccountModal, 600);
   };
 
+  // Single Owner Auth (no prefilled ID/PIN, strict verification)
   window.openOwnerEntry = function () {
-    if (isOwnerLoggedIn) openOwnerDash();
-    else { $('ownerPinMsg').textContent = ''; $('ownerPinInp').value = ''; $('ownerPinModal').classList.add('open'); }
+    if (isOwnerLoggedIn) { openOwnerDash(); return; }
+    $('ownerIdInp').value = '';
+    $('ownerPinInp').value = '';
+    $('ownerPinMsg').textContent = '';
+    $('ownerPinModal').classList.add('open');
   };
-  window.closeOwnerPinModal = function () { $('ownerPinModal').classList.remove('open'); };
+  window.closeOwnerPinModal = function () {
+    $('ownerIdInp').value = '';
+    $('ownerPinInp').value = '';
+    $('ownerPinModal').classList.remove('open');
+  };
   window.submitOwnerLogin = function () {
     var oid = ($('ownerIdInp').value || '').trim().toUpperCase();
     var pin = ($('ownerPinInp').value || '').trim();
-    if (oid !== OWNER_ID || pin !== getOwnerPin()) {
-      $('ownerPinMsg').textContent = 'Invalid Owner ID or Secret PIN!';
+    if (oid !== OWNER_ID || !verifyOwnerPin(pin)) {
+      $('ownerPinMsg').textContent = 'Wrong Owner ID ya Secret PIN! Access denied.';
       return;
     }
     isOwnerLoggedIn = true;
@@ -901,8 +940,13 @@
     openOwnerDash();
     tone(880, 0.08, 'sine', 0.1);
   };
-  window.logoutOwner = function () { isOwnerLoggedIn = false; closeOwnerDash(); updateProfileUI(); };
+  window.logoutOwner = function () {
+    isOwnerLoggedIn = false;
+    closeOwnerDash();
+    updateProfileUI();
+  };
   window.changeOwnerPin = function () {
+    if (!isOwnerLoggedIn) return;
     var np = ($('newOwnerPinInp').value || '').trim();
     if (np.length < 4) { $('ownerDashMsg').style.color = '#f87171'; $('ownerDashMsg').textContent = 'PIN must be at least 4 characters.'; return; }
     setOwnerPin(np);
@@ -923,7 +967,7 @@
     reg.sort(function (a, b) {
       return ((b.wins || 0) * 25 + (b.kills || 0) * 5) - ((a.wins || 0) * 25 + (a.kills || 0) * 5);
     });
-    $('ownerSummaryTxt').textContent = 'Total Registered Players: ' + reg.length;
+    $('ownerSummaryTxt').textContent = 'Owner: ' + OWNER_ID + ' • Registered Players: ' + reg.length;
     var tb = $('ownerTableBody'); tb.innerHTML = '';
     reg.forEach(function (p, i) {
       var tr = document.createElement('tr');
@@ -944,6 +988,7 @@
     });
   }
   window.openRewardModal = function (pid) {
+    if (!isOwnerLoggedIn) return;
     ownerTargetId = pid;
     var reg = loadRegistry();
     var p = reg.find(function (x) { return x.id === pid; });
@@ -955,6 +1000,7 @@
   window.closeRewardModal = function () { $('rewardModal').classList.remove('open'); };
   window.setRewardAmt = function (n) { $('rewardAmtInp').value = n; };
   window.confirmSendReward = function () {
+    if (!isOwnerLoggedIn) return;
     var amt = Math.max(1, parseInt($('rewardAmtInp').value, 10) || 0);
     var note = ($('rewardNoteInp').value || '').trim();
     var reg = loadRegistry();
@@ -982,6 +1028,7 @@
     tone(740, 0.1, 'triangle', 0.12);
   };
   window.openOwnerChat = function (pid) {
+    if (!isOwnerLoggedIn) return;
     chatTargetId = pid; chatAsOwner = true;
     var reg = loadRegistry();
     var p = reg.find(function (x) { return x.id === pid; });
@@ -1034,17 +1081,40 @@
     renderChatMessages(p.messages);
   };
 
-  // =========================================================================
-  // 3. VOICE CHAT MIC TOGGLE
-  // =========================================================================
-  var micActive = false, micStream = null, micAnalyser = null, micData = null, micTimer = null;
+  // Live Voice Chat (Mic + Level Meter + Squad Mute + BroadcastChannel sync)
+  var micActive = false, voiceMuted = false, micStream = null, micAnalyser = null, micData = null, micTimer = null;
+  var voiceChan = null;
+  try {
+    if ('BroadcastChannel' in window) {
+      voiceChan = new BroadcastChannel('msaonu_voice_v1');
+      voiceChan.onmessage = function (ev) {
+        var d = ev.data || {};
+        if (d.type === 'speaking' && d.sender !== currentUser.id && !voiceMuted && state === 'play') {
+          var vb = $('voiceBanner');
+          vb.style.display = 'block';
+          vb.textContent = '🎙️ ' + (d.name || 'Squadmate') + ' speaking...';
+          clearTimeout(vb._t);
+          vb._t = setTimeout(function () { vb.style.display = micActive ? 'block' : 'none'; }, 900);
+        }
+      };
+    }
+  } catch (e) {}
+
   function setMicUI(on, pct, label) {
-    $('lobbyMicDot').classList.toggle('live', on);
-    $('hudMicDot').classList.toggle('live', on);
-    $('lobbyMicBtn').textContent = label || (on ? '🎙️ Mic Live' : '🎙️ Mic Off');
-    $('hudMicBtn').textContent = on ? '🎙️ ON' : '🎙️';
-    $('lobbyMicFill').style.width = (on ? pct : 0) + '%';
-    $('hudMicFill').style.width = (on ? pct : 0) + '%';
+    $('lobbyMicDot').classList.toggle('live', on && !voiceMuted);
+    $('lobbyMicDot').classList.toggle('muted', on && voiceMuted);
+    $('hudMicDot').classList.toggle('live', on && !voiceMuted);
+    $('hudMicDot').classList.toggle('muted', on && voiceMuted);
+    $('lobbyMicBtn').textContent = label || (on ? (voiceMuted ? '🔇 Muted' : '🎙️ Voice Live') : '🎙️ Voice Off');
+    $('hudMicBtn').textContent = on ? (voiceMuted ? '🔇' : '🎙️ ON') : '🎙️';
+    $('hudMuteBtn').textContent = voiceMuted ? '🔇' : '🔊';
+    var showPct = (on && !voiceMuted) ? pct : 0;
+    $('lobbyMicFill').style.width = showPct + '%';
+    $('hudMicFill').style.width = showPct + '%';
+    if (state === 'play') {
+      $('voiceBanner').style.display = on ? 'block' : 'none';
+      $('voiceBanner').textContent = voiceMuted ? '🔇 Squad Voice Muted' : '🎙️ Live Squad Voice Active';
+    }
   }
   function stopMic() {
     micActive = false;
@@ -1055,14 +1125,21 @@
     }
     micAnalyser = null; setMicUI(false, 0);
   }
+  window.toggleVoiceMute = function () {
+    voiceMuted = !voiceMuted;
+    if (micStream) {
+      try { micStream.getAudioTracks().forEach(function (t) { t.enabled = !voiceMuted; }); } catch (e) {}
+    }
+    setMicUI(micActive, 10);
+  };
   function toggleMic() {
     au();
     if (micActive) { stopMic(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setMicUI(false, 0, '🎙️ N/A'); return;
     }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      micStream = stream; micActive = true;
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+      micStream = stream; micActive = true; voiceMuted = false;
       try {
         var src = AC.createMediaStreamSource(stream);
         micAnalyser = AC.createAnalyser(); micAnalyser.fftSize = 64;
@@ -1073,21 +1150,21 @@
       micTimer = setInterval(function () {
         if (!micActive) return;
         var pct = 12;
-        if (micAnalyser && micData) {
+        if (micAnalyser && micData && !voiceMuted) {
           micAnalyser.getByteFrequencyData(micData);
           var sum = 0; for (var i = 0; i < micData.length; i++) sum += micData[i];
           pct = Math.min(100, Math.round((sum / micData.length) * 1.4));
+          if (pct > 24 && voiceChan) {
+            try { voiceChan.postMessage({ type: 'speaking', sender: currentUser.id, name: currentUser.name }); } catch (e) {}
+          }
         }
         setMicUI(true, pct);
-      }, 90);
+      }, 95);
     }).catch(function () { setMicUI(false, 0, '🎙️ Denied'); });
   }
   $('lobbyMicBtn').addEventListener('click', toggleMic);
   $('hudMicBtn').addEventListener('click', toggleMic);
 
-  // =========================================================================
-  // 4. UPGRADED WEB AUDIO SOUND ENGINE (BGM, Guns, Vehicles, Footsteps)
-  // =========================================================================
   var AC = null, bgmOn = true, bgmTimer = null, bgmStep = 0;
   var engineOsc = null, engineGain = null, engineFilter = null;
   var footTimer = 0;
@@ -1127,22 +1204,15 @@
       s.connect(f); f.connect(g); g.connect(AC.destination); s.start();
     } catch (e) {}
   }
-
-  // Distinct Realistic Gun Sounds per weapon
   function sndWeapon(idx) {
     if (!AC) return;
-    if (idx === 0) { // AK-47 heavy punchy bark
-      noise(0.11, 0.28, 1700); tone(130, 0.10, 'sawtooth', 0.18, 42);
-    } else if (idx === 1) { // M416 crisp rapid crack
-      noise(0.075, 0.22, 2900); tone(210, 0.06, 'square', 0.10, 75);
-    } else if (idx === 2) { // AWM Sniper thunderous crack + echo tail
+    if (idx === 0) { noise(0.11, 0.28, 1700); tone(130, 0.10, 'sawtooth', 0.18, 42); }
+    else if (idx === 1) { noise(0.075, 0.22, 2900); tone(210, 0.06, 'square', 0.10, 75); }
+    else if (idx === 2) {
       noise(0.18, 0.38, 3200); tone(160, 0.22, 'sawtooth', 0.24, 30);
       setTimeout(function () { noise(0.32, 0.16, 900); }, 120);
-    } else if (idx === 3) { // Pistol sharp pop
-      noise(0.06, 0.18, 2600); tone(280, 0.05, 'triangle', 0.12, 95);
-    } else { // RPG / Missile launch whoosh
-      noise(0.35, 0.28, 1400); tone(190, 0.32, 'sawtooth', 0.14, 65);
-    }
+    } else if (idx === 3) { noise(0.06, 0.18, 2600); tone(280, 0.05, 'triangle', 0.12, 95); }
+    else { noise(0.35, 0.28, 1400); tone(190, 0.32, 'sawtooth', 0.14, 65); }
   }
   function sndBoom() { noise(0.55, 0.48, 460); tone(85, 0.48, 'sawtooth', 0.26, 22); }
   function sndCrash() { noise(0.22, 0.30, 880); tone(110, 0.16, 'triangle', 0.18, 35); }
@@ -1153,8 +1223,6 @@
     if (inWater) noise(0.12, 0.10, 1200);
     else { noise(0.045, 0.055, 620); tone(95, 0.04, 'sine', 0.035, 48); }
   }
-
-  // Dynamic Vehicle & Aircraft Engine Audio
   function updateEngineSound(veh) {
     if (!AC) return;
     try {
@@ -1195,7 +1263,6 @@
       }
     } catch (e) {}
   }
-
   function sndCheer() {
     noise(1.25, 0.24, 1900);
     [523, 659, 784, 1046].forEach(function (f, i) {
@@ -1215,7 +1282,6 @@
       setTimeout(function () { tone(f, 0.22, 'sawtooth', 0.07); }, i * 95);
     });
   }
-  // Upgraded Rajasthani-inspired Tactical Action BGM
   function startBgm() {
     if (bgmTimer) clearInterval(bgmTimer);
     if (!bgmOn) return;
@@ -1224,14 +1290,10 @@
     bgmTimer = setInterval(function () {
       if (state !== 'play' || !bgmOn) return;
       var s = bgmStep;
-      // Kick drum on 0,4,8,12
       if (s % 4 === 0) tone(95, 0.12, 'sine', 0.11, 36);
-      // Snare/hi-hat
       if (s % 4 === 2) noise(0.08, 0.045, 2200, true);
       else noise(0.03, 0.02, 5000, true);
-      // Bassline
       tone(bass[s % bass.length], 0.18, 'sawtooth', 0.028, 72);
-      // Rajasthani-inspired synth motif
       var note = lead[s % lead.length];
       if (note > 0 && s % 2 === 0) tone(note, 0.14, 'triangle', 0.026);
       bgmStep++;
@@ -1242,9 +1304,6 @@
     if (bgmOn) startBgm();
   };
 
-  // =========================================================================
-  // 5. UI HELPERS
-  // =========================================================================
   window.dismissRotate = function () {
     $('rotatePrompt').classList.remove('active');
     $('rotatePrompt').style.display = 'none';
@@ -1323,9 +1382,6 @@
     });
   }
 
-  // =========================================================================
-  // 6. THREE.JS PROCEDURAL TEXTURES, AVATARS, VEHICLES & 3D GROUND LOOT
-  // =========================================================================
   var hasThree = typeof THREE !== 'undefined';
   var WORLD_SIZE = 760, HALF_WORLD = WORLD_SIZE / 2;
   var RIVER_Z = -38, RIVER_HALF = 22;
@@ -1460,7 +1516,6 @@
     return g;
   }
 
-  // Realistic 3D Ground Loot Models (NO Generic Boxes)
   function createLootMesh(type, rarityColor) {
     var g = new THREE.Group();
     var ring = new THREE.Mesh(
@@ -1501,7 +1556,7 @@
       item.add(vest);
       var plate = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 0.56), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
       item.add(plate);
-    } else { // frag grenade
+    } else {
       var sph = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), new THREE.MeshLambertMaterial({ color: 0x4b5d33 }));
       item.add(sph);
       var pin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 8), new THREE.MeshLambertMaterial({ color: 0x9ca3af }));
@@ -1512,9 +1567,6 @@
     return g;
   }
 
-  // =========================================================================
-  // 7. LOBBY 3D PREVIEW
-  // =========================================================================
   var pvScene, pvCam, pvRenderer, pvAvatar = null;
   function initPreview() {
     if (!hasThree) return;
@@ -1546,9 +1598,6 @@
     pvRenderer.render(pvScene, pvCam);
   }
 
-  // =========================================================================
-  // 8. MAIN 3D WORLD, LOOT SPAWNS & 10-MINUTE SAFE ZONE
-  // =========================================================================
   var scene, camera, renderer;
   var houses = [], treeCols = [], vehicles = [], ents = [], groundLoot = [], effects = [];
   var player = null, state = 'menu', kills = 0, nearLootIdx = -1;
@@ -1584,7 +1633,6 @@
     }
     return false;
   }
-
   function spawnLootItem(x, z, type) {
     var defs = {
       awm: { label: 'AWM SNIPER', color: 0xf4c430, wIdx: 2 },
@@ -1601,7 +1649,6 @@
     scene.add(mesh);
     groundLoot.push({ x: x, z: z, type: type, label: d.label, color: d.color, wIdx: d.wIdx, mesh: mesh });
   }
-
   function buildWorld() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(selectedBg.sky);
@@ -1667,7 +1714,6 @@
       houses.push({ x: x + 7, z: z, hw: 0.6, hd: 6 });
     }
 
-    // Landmarks
     addSolid(150, 72, 42, 16, 30, 0xd4a373);
     [-12, 0, 12].forEach(function (dx) {
       var dome = new THREE.Mesh(new THREE.SphereGeometry(5.5, 12, 10), new THREE.MeshLambertMaterial({ color: 0xb87d4b }));
@@ -1679,12 +1725,10 @@
     addSolid(25, 160, 26, 7, 16, 0x2563eb);
     addSolid(175, -145, 34, 14, 24, 0x8b8378);
 
-    // Enterable Village Houses
     [[-30, 10], [28, 15], [75, 40], [-90, 50], [10, 120], [-25, -95]].forEach(function (p, idx) {
       addEnterableHouse(p[0], p[1], idx % 2 ? 0xc8b28e : 0xa68966);
     });
 
-    // Trees
     for (var t = 0; t < 80; t++) {
       var tx = (Math.random() - 0.5) * 640, tz = (Math.random() - 0.5) * 640;
       if (Math.abs(tz - RIVER_Z) < 30 || Math.hypot(tx, tz - 35) < 28) continue;
@@ -1695,7 +1739,6 @@
       treeCols.push({ x: tx, z: tz, r: 2.2 });
     }
 
-    // Clear 3D Ground Loot around Spawn & Village
     var lootTypes = ['m416', 'ak47', 'awm', 'medkit', 'ammo', 'vest', 'frag'];
     [[-8, 30], [7, 29], [0, 22], [-28, 12], [26, 14], [12, 42]].forEach(function (lp, i) {
       spawnLootItem(lp[0], lp[1], lootTypes[i % lootTypes.length]);
@@ -1707,7 +1750,6 @@
       }
     }
 
-    // Branded Vehicles
     var vList = [
       ['jeep', 12, 36], ['jet', -24, 50], ['heli', 28, 48],
       ['truck', -46, 86], ['sedan', 46, 94], ['bike', -12, 62],
@@ -1725,7 +1767,6 @@
       });
     });
 
-    // Spawn Teams
     var teams = selectedMode.id === 'custom' ? Math.max(2, parseInt($('custTeams').value, 10) || 5) : selectedMode.teams;
     var size = selectedMode.id === 'custom' ? Math.max(1, parseInt($('custSize').value, 10) || 10) : selectedMode.size;
     var total = Math.min(50, teams * size);
@@ -1798,6 +1839,7 @@
   }
   function endMatch(won) {
     state = 'end'; firing = false; updateEngineSound(null);
+    $('voiceBanner').style.display = 'none';
     $('hud').classList.remove('show'); $('endScreen').classList.add('show');
     $('thaliWrap').style.display = won ? 'block' : 'none';
     $('endTitle').textContent = won ? 'WINNER WINNER DAL BAATI CHURMA DINNER!' : 'MATCH OVER / समाप्त';
@@ -1914,6 +1956,7 @@
   window.cycleCam = function () { camMode = (camMode + 1) % 3; };
   window.returnToLobby = function () {
     state = 'menu'; updateEngineSound(null);
+    $('voiceBanner').style.display = 'none';
     $('endScreen').classList.remove('show'); $('hud').classList.remove('show');
     $('lobby').style.display = 'flex';
   };
@@ -1921,12 +1964,10 @@
     au(); if (!hasThree) return; if (!renderer) initRenderer();
     buildWorld(); state = 'play';
     $('lobby').style.display = 'none'; $('endScreen').classList.remove('show'); $('hud').classList.add('show');
+    setMicUI(micActive, micActive ? 15 : 0);
     speakWelcome(); startBgm();
   };
 
-  // =========================================================================
-  // 9. GAME LOOP (10-Min Zone, Loot Labels, Audio Sync, Smooth Controls)
-  // =========================================================================
   function update(dt) {
     if (state !== 'play' || !player) return;
     if (player.cd > 0) player.cd -= dt;
@@ -2035,13 +2076,11 @@
       }
     });
 
-    // Effects
     for (var ei = effects.length - 1; ei >= 0; ei--) {
       effects[ei].life -= dt;
       if (effects[ei].life <= 0) { scene.remove(effects[ei].mesh); effects.splice(ei, 1); }
     }
 
-    // Zone Damage
     var outDmgRate = 3 + phase * 3.5;
     ents.forEach(function (e) {
       if (!e.alive) return;
@@ -2056,7 +2095,6 @@
     }
     if (matchTime <= 0) checkEndState();
 
-    // Camera Follow
     var dist = player.v ? (player.v.isAir ? 26 : 16) : camMode === 1 ? 0.5 : camMode === 2 ? 19 : 11;
     var hOff = player.v ? (player.v.isAir ? 10 : 6.5) : camMode === 1 ? 3.5 : 5.2;
     var sx = camShake > 0 ? (Math.random() - 0.5) * camShake * 4 : 0;
@@ -2068,7 +2106,6 @@
     );
     camera.lookAt(player.x + Math.sin(camYaw) * 14, player.y + 3.0, player.z + Math.cos(camYaw) * 14);
 
-    // Rotate 3D Ground Loot & Render Crisp Floating Labels
     var lblWrap = $('lootLabels'); lblWrap.innerHTML = '';
     nearLootIdx = -1;
     var bestLd = 7.5;
@@ -2095,7 +2132,6 @@
       $('pickBtn').textContent = 'PICK ' + groundLoot[nearLootIdx].label;
     } else $('pickBtn').style.display = 'none';
 
-    // Target Lock Diamond
     var lt = findLockTarget(), lb = $('lockBox');
     if (lt) {
       var v3 = new THREE.Vector3(lt.x, lt.y + 2.8, lt.z).project(camera);
@@ -2106,7 +2142,6 @@
       } else lb.style.display = 'none';
     } else lb.style.display = 'none';
 
-    // HUD & Minimap
     $('hpFill').style.width = Math.max(0, player.hp) + '%';
     $('arFill').style.width = Math.max(0, player.armor) + '%';
     $('alTxt').textContent = ents.filter(function (e) { return e.alive; }).length;
@@ -2140,9 +2175,6 @@
     requestAnimationFrame(loop);
   }
 
-  // =========================================================================
-  // 10. MULTI-TOUCH CONTROLS & KEYBOARD
-  // =========================================================================
   var jb = $('js'), kn = $('kn'), jid = null;
   function moveJoy(e) {
     var r = jb.getBoundingClientRect();
@@ -2203,6 +2235,7 @@
     if (k === 'e') toggleVehicle();
     if (k === 'f') pickupNearbyLoot();
     if (k === 'm') toggleMinimap();
+    if (k === 'v') toggleMic();
     if (k === 'q' && player && !player.v) { player.w = (player.w + 1) % WEAPONS.length; renderWeaponBar(); }
     if (k >= '1' && k <= '4' && player && !player.v) { player.w = parseInt(k, 10) - 1; renderWeaponBar(); }
   });
@@ -2210,7 +2243,12 @@
     keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false;
   });
 
-  // Boot
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+
   loadAccount();
   renderLobbyChips();
   initPreview();
