@@ -429,7 +429,7 @@
   </svg>
   <div class="rot-vignette"></div>
   <div class="rot-content">
-    <div class="rot-badge">MSAONU ARMY — 4×4 KM TACTICAL BATTLE SIMULATOR</div>
+    <div class="rot-badge">MSAONU ARMY — 50×50 KM TACTICAL BATTLE SIMULATOR</div>
     <div class="rot-icon">📱</div>
     <h2 style="margin:0;color:var(--gold);font-size:22px">Please rotate your phone</h2>
     <p style="margin:0;color:var(--muted);font-size:14px">कृपया अपना फोन घुमाएं</p>
@@ -441,7 +441,7 @@
   <div class="lobby-top">
     <div class="brand">
       <h1>MSAONU ARMY</h1>
-      <small>4×4 KM Tactical Battle Simulator</small>
+      <small>50×50 KM Tactical Battle Simulator</small>
     </div>
     <div class="top-actions">
       <div class="mic-pill">
@@ -473,7 +473,7 @@
 
     <div class="col-right">
       <div class="sec">
-        <div class="sec-title"><span>Select 4×4 KM Map</span></div>
+        <div class="sec-title"><span>Select 50×50 KM Map</span></div>
         <div class="chips" id="mapChips"></div>
       </div>
       <div class="sec">
@@ -497,12 +497,10 @@
   </div>
 </div>
 
+<!-- Modals unchanged -->
 <div id="acctModal" class="modal-bg">
   <div class="modal">
-    <h2>
-      <span>👤 Player Account / खाता</span>
-      <button class="btn" type="button" onclick="closeAccountModal()">✕</button>
-    </h2>
+    <h2><span>👤 Player Account / खाता</span><button class="btn" type="button" onclick="closeAccountModal()">✕</button></h2>
     <div class="chips" style="margin-bottom:10px">
       <button class="btn on" id="tabLogin" type="button" onclick="setAcctTab('login')">Login</button>
       <button class="btn" id="tabSignup" type="button" onclick="setAcctTab('signup')">Sign Up</button>
@@ -516,21 +514,15 @@
       <div id="acMsg" style="font-size:12px;color:var(--ok);min-height:16px"></div>
     </div>
     <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--muted)">
-      <b style="color:var(--gold)">Stats:</b>
-      <span id="modalStatsText">Matches: 0 | Wins: 0 | Kills: 0</span>
+      <b style="color:var(--gold)">Stats:</b> <span id="modalStatsText">Matches: 0 | Wins: 0 | Kills: 0</span>
     </div>
   </div>
 </div>
 
 <div id="ownerPinModal" class="modal-bg">
   <div class="modal" style="width:min(360px,94vw)">
-    <h2>
-      <span>👑 Single Owner Login</span>
-      <button class="btn" type="button" onclick="closeOwnerPinModal()">✕</button>
-    </h2>
-    <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">
-      Only 1 owner account exists (<b style="color:var(--gold)">OWNER-SUNIL</b>). Enter exact Secret PIN.
-    </p>
+    <h2><span>👑 Single Owner Login</span><button class="btn" type="button" onclick="closeOwnerPinModal()">✕</button></h2>
+    <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">Only 1 owner account exists (<b style="color:var(--gold)">OWNER-SUNIL</b>). Enter exact Secret PIN.</p>
     <div style="display:grid;gap:8px">
       <input id="ownerIdInp" class="inp" type="text" value="" placeholder="Enter Owner ID" autocomplete="off">
       <input id="ownerPinInp" class="inp" type="password" value="" placeholder="Secret PIN" autocomplete="new-password">
@@ -542,13 +534,7 @@
 
 <div id="ownerDashModal" class="modal-bg">
   <div class="modal wide">
-    <h2>
-      <span>👑 Owner Supervision Dashboard</span>
-      <div style="display:flex;gap:6px">
-        <button class="btn" type="button" onclick="logoutOwner()">Logout Owner</button>
-        <button class="btn" type="button" onclick="closeOwnerDash()">✕</button>
-      </div>
-    </h2>
+    <h2><span>👑 Owner Supervision Dashboard</span><div style="display:flex;gap:6px"><button class="btn" type="button" onclick="logoutOwner()">Logout Owner</button><button class="btn" type="button" onclick="closeOwnerDash()">✕</button></div></h2>
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12px">
       <span id="ownerSummaryTxt" style="color:var(--muted)">Total Players: 0</span>
       <div style="display:flex;gap:5px;align-items:center">
@@ -558,11 +544,7 @@
     </div>
     <div class="owner-table-wrap">
       <table class="owner-table">
-        <thead>
-          <tr>
-            <th>#</th><th>Player</th><th>ID</th><th>Rank</th><th>Lv</th><th>M/W/K</th><th>Coins</th><th>Actions</th>
-          </tr>
-        </thead>
+        <thead><tr><th>#</th><th>Player</th><th>ID</th><th>Rank</th><th>Lv</th><th>M/W/K</th><th>Coins</th><th>Actions</th></tr></thead>
         <tbody id="ownerTableBody"></tbody>
       </table>
     </div>
@@ -572,10 +554,7 @@
 
 <div id="rewardModal" class="modal-bg">
   <div class="modal" style="width:min(380px,94vw)">
-    <h2>
-      <span>🎁 Send Reward / इनाम भेजें</span>
-      <button class="btn" type="button" onclick="closeRewardModal()">✕</button>
-    </h2>
+    <h2><span>🎁 Send Reward / इनाम भेजें</span><button class="btn" type="button" onclick="closeRewardModal()">✕</button></h2>
     <div id="rewardTargetTxt" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
     <div class="chips" style="margin-bottom:8px">
       <button class="btn" type="button" onclick="setRewardAmt(100)">+100</button>
@@ -592,10 +571,7 @@
 
 <div id="chatModal" class="modal-bg">
   <div class="modal" style="width:min(440px,95vw)">
-    <h2>
-      <span id="chatModalTitle">📩 Owner Inbox / चैट</span>
-      <button class="btn" type="button" onclick="closeChatModal()">✕</button>
-    </h2>
+    <h2><span id="chatModalTitle">📩 Owner Inbox / चैट</span><button class="btn" type="button" onclick="closeChatModal()">✕</button></h2>
     <div id="chatBox" class="chat-box"></div>
     <div style="display:flex;gap:6px">
       <input id="chatInp" class="inp" type="text" placeholder="Type a message..." style="flex:1">
@@ -624,7 +600,6 @@
       <canvas id="minimap" width="96" height="96" onclick="toggleMinimap()"></canvas>
     </div>
   </div>
-
   <div class="pill" id="zonePill">10:00 • Phase 1 • Zone: 360m</div>
   <div id="zoneWarn">⚠️ OUTSIDE ZONE — MOVE INSIDE!</div>
   <div id="zoneVignette"></div>
@@ -634,9 +609,7 @@
   <button id="pickBtn" type="button" onclick="pickupNearbyLoot()">PICK</button>
   <div id="crosshair"></div>
   <div id="lockBox"></div>
-
   <div id="js"><div id="kn"></div></div>
-
   <button id="fireBtn" class="act" type="button">FIRE</button>
   <button id="mslBtn" class="act" type="button">MSL</button>
   <button id="relBtn" class="act" type="button">RLD</button>
@@ -644,7 +617,6 @@
   <button id="hornBtn" class="act" type="button">📯</button>
   <button id="upBtn" class="act" type="button">UP</button>
   <button id="dnBtn" class="act" type="button">DN</button>
-
   <div id="wbar"></div>
 </div>
 
@@ -670,6 +642,15 @@
   </div>
 </div>
 
+<!-- Safe ES module loader for terrain-50km.js and bgmi-detail-layer.js -->
+<script type="module">
+  import { Terrain50kmSystem } from './terrain-50km.js';
+  import { BgmiDetailLayer } from './bgmi-detail-layer.js';
+  window.Terrain50kmSystem = Terrain50kmSystem;
+  window.BgmiDetailLayer = BgmiDetailLayer;
+  window.dispatchEvent(new Event('msaonu-terrain-ready'));
+</script>
+
 <script>
 (function () {
   'use strict';
@@ -685,11 +666,11 @@
     { id: 'urban', name: 'Urban City', hi: 'शहरी मैदान', ground: 0x7c8287, accent: 0x48525c, water: 0x2d698c }
   ];
   var BG_THEMES = [
-    { id: 'golden', label: 'Golden Hour', sky: 0xe3a857, fog: 0xdca362, fogDens: 0.0020, sunCol: 0xffdca0, sunInt: 1.2, hemiSky: 0xfff0d6, hemiGnd: 0x4d3d24, hemiInt: 0.85, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(168,112,48,0.85), rgba(16,14,10,0.96))' },
-    { id: 'sunny', label: 'Sunny Day', sky: 0x7ec0ee, fog: 0xb6d6eb, fogDens: 0.0014, sunCol: 0xffffff, sunInt: 1.35, hemiSky: 0xeef8ff, hemiGnd: 0x4a5d3b, hemiInt: 0.95, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(56,120,168,0.85), rgba(12,20,24,0.96))' },
-    { id: 'sunset', label: 'Desert Sunset', sky: 0xd96b43, fog: 0xc25e3c, fogDens: 0.0024, sunCol: 0xff9a5a, sunInt: 1.1, hemiSky: 0xffc8a2, hemiGnd: 0x3b261a, hemiInt: 0.72, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(160,68,38,0.88), rgba(16,10,12,0.96))' },
-    { id: 'night', label: 'Night Ops', sky: 0x0f1a2c, fog: 0x0d1522, fogDens: 0.0032, sunCol: 0x8fb4e8, sunInt: 0.55, hemiSky: 0x2c4268, hemiGnd: 0x101812, hemiInt: 0.45, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(22,42,74,0.92), rgba(5,8,14,0.98))' },
-    { id: 'mist', label: 'Misty Dawn', sky: 0xb8c6d1, fog: 0xcad3d9, fogDens: 0.0036, sunCol: 0xffe8cc, sunInt: 0.85, hemiSky: 0xe0e8f0, hemiGnd: 0x3b4a3e, hemiInt: 0.8, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(102,118,132,0.85), rgba(14,18,22,0.96))' }
+    { id: 'golden', label: 'Golden Hour', sky: 0xe3a857, fog: 0xdca362, fogDens: 0.00055, sunCol: 0xffdca0, sunInt: 1.2, hemiSky: 0xfff0d6, hemiGnd: 0x4d3d24, hemiInt: 0.85, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(168,112,48,0.85), rgba(16,14,10,0.96))' },
+    { id: 'sunny', label: 'Sunny Day', sky: 0x7ec0ee, fog: 0xb6d6eb, fogDens: 0.00045, sunCol: 0xffffff, sunInt: 1.35, hemiSky: 0xeef8ff, hemiGnd: 0x4a5d3b, hemiInt: 0.95, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(56,120,168,0.85), rgba(12,20,24,0.96))' },
+    { id: 'sunset', label: 'Desert Sunset', sky: 0xd96b43, fog: 0xc25e3c, fogDens: 0.00065, sunCol: 0xff9a5a, sunInt: 1.1, hemiSky: 0xffc8a2, hemiGnd: 0x3b261a, hemiInt: 0.72, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(160,68,38,0.88), rgba(16,10,12,0.96))' },
+    { id: 'night', label: 'Night Ops', sky: 0x0f1a2c, fog: 0x0d1522, fogDens: 0.00085, sunCol: 0x8fb4e8, sunInt: 0.55, hemiSky: 0x2c4268, hemiGnd: 0x101812, hemiInt: 0.45, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(22,42,74,0.92), rgba(5,8,14,0.98))' },
+    { id: 'mist', label: 'Misty Dawn', sky: 0xb8c6d1, fog: 0xcad3d9, fogDens: 0.00095, sunCol: 0xffe8cc, sunInt: 0.85, hemiSky: 0xe0e8f0, hemiGnd: 0x3b4a3e, hemiInt: 0.8, lobbyBg: 'radial-gradient(circle at 28% 22%, rgba(102,118,132,0.85), rgba(14,18,22,0.96))' }
   ];
   var MODES = [
     { id: 'solo', label: 'Solo (1v49)', teams: 50, size: 1 },
@@ -717,108 +698,56 @@
     { name: 'Smoke', dmg: 0, range: 45, cd: 1.2, mag: 3, acc: 1, smoke: true }
   ];
 
-  var selectedMap = MAPS[0];
-  var selectedBg = BG_THEMES[0];
-  var selectedMode = MODES[0];
+  var selectedMap = MAPS[0], selectedBg = BG_THEMES[0], selectedMode = MODES[0];
   var cust = { u: 0, h: 2, hr: 0, a: 1, sk: 1 };
 
-  // Single Owner Config (never exposed in player signup/login)
+  // Terrain 50km & BGMI layer state
+  var terrain50 = null;
+  var bgmiLayer = null;
+
+  // Account & Owner state (same as before)
   var STORAGE_KEY = 'msaonu_army_clean_v3';
   var REGISTRY_KEY = 'msaonu_army_registry_v3';
   var OWNER_PIN_HASH_KEY = 'msaonu_army_owner_pin_hash_v3';
   var OWNER_ID = 'OWNER-SUNIL';
   var DEFAULT_OWNER_PIN = '2026';
-
-  var acctTab = 'login';
-  var currentUser = null;
-  var isOwnerLoggedIn = false;
-  var ownerTargetId = null;
-  var chatTargetId = null;
-  var chatAsOwner = false;
+  var acctTab = 'login', currentUser = null, isOwnerLoggedIn = false, ownerTargetId = null, chatTargetId = null, chatAsOwner = false;
 
   function hashPin(str) {
     var h = 2166136261;
-    for (var i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(16);
   }
-  function getOwnerPinHash() {
-    try {
-      var saved = localStorage.getItem(OWNER_PIN_HASH_KEY);
-      if (saved) return saved;
-    } catch (e) {}
-    return hashPin(DEFAULT_OWNER_PIN);
-  }
-  function setOwnerPin(pin) {
-    try { localStorage.setItem(OWNER_PIN_HASH_KEY, hashPin(pin)); } catch (e) {}
-  }
-  function verifyOwnerPin(pin) {
-    if (!pin || pin.length < 4) return false;
-    return hashPin(pin) === getOwnerPinHash();
-  }
-
+  function getOwnerPinHash() { try { return localStorage.getItem(OWNER_PIN_HASH_KEY) || hashPin(DEFAULT_OWNER_PIN); } catch (e) { return hashPin(DEFAULT_OWNER_PIN); } }
+  function setOwnerPin(pin) { try { localStorage.setItem(OWNER_PIN_HASH_KEY, hashPin(pin)); } catch (e) {} }
+  function verifyOwnerPin(pin) { return !!(pin && pin.length >= 4 && hashPin(pin) === getOwnerPinHash()); }
   function loadRegistry() {
-    var list = [];
-    try {
-      var raw = localStorage.getItem(REGISTRY_KEY);
-      if (raw) list = JSON.parse(raw);
-    } catch (e) {}
-    return Array.isArray(list) ? list.filter(function (p) { return p && p.id !== OWNER_ID; }) : [];
+    try { var r = localStorage.getItem(REGISTRY_KEY); var a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a.filter(function (p) { return p && p.id !== OWNER_ID; }) : []; } catch (e) { return []; }
   }
   function saveRegistry(list) {
-    var clean = (list || []).filter(function (p) { return p && p.id !== OWNER_ID; });
-    try { localStorage.setItem(REGISTRY_KEY, JSON.stringify(clean)); } catch (e) {}
+    try { localStorage.setItem(REGISTRY_KEY, JSON.stringify((list || []).filter(function (p) { return p && p.id !== OWNER_ID; }))); } catch (e) {}
   }
   function calcLevel(p) { return 1 + Math.floor(((p.kills || 0) + (p.wins || 0) * 5) / 5); }
   function calcTier(p) {
     var pts = (p.wins || 0) * 25 + (p.kills || 0) * 5;
-    if (pts >= 200) return 'Conqueror';
-    if (pts >= 120) return 'Ace';
-    if (pts >= 60) return 'Diamond';
-    if (pts >= 25) return 'Gold';
-    return 'Silver';
+    return pts >= 200 ? 'Conqueror' : pts >= 120 ? 'Ace' : pts >= 60 ? 'Diamond' : pts >= 25 ? 'Gold' : 'Silver';
   }
   function syncUserToRegistry(u) {
     if (!u || !u.id || u.id === OWNER_ID) return;
-    var reg = loadRegistry();
-    var idx = -1;
-    for (var i = 0; i < reg.length; i++) {
-      if (reg[i].id === u.id) { idx = i; break; }
-    }
-    if (typeof u.coins !== 'number') u.coins = 0;
-    if (!Array.isArray(u.messages)) u.messages = [];
-    if (typeof u.unreadPlayer !== 'number') u.unreadPlayer = 0;
-    if (idx >= 0) reg[idx] = Object.assign({}, reg[idx], u);
-    else reg.push(u);
+    var reg = loadRegistry(), idx = -1;
+    for (var i = 0; i < reg.length; i++) if (reg[i].id === u.id) { idx = i; break; }
+    u.coins = typeof u.coins === 'number' ? u.coins : 0;
+    u.messages = Array.isArray(u.messages) ? u.messages : [];
+    u.unreadPlayer = typeof u.unreadPlayer === 'number' ? u.unreadPlayer : 0;
+    if (idx >= 0) reg[idx] = Object.assign({}, reg[idx], u); else reg.push(u);
     saveRegistry(reg);
   }
   function loadAccount() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) currentUser = JSON.parse(raw);
-    } catch (e) {}
+    try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) currentUser = JSON.parse(raw); } catch (e) {}
     if (!currentUser || currentUser.id === OWNER_ID) {
-      currentUser = {
-        name: 'Guest Soldier',
-        email: '',
-        id: 'MSA-' + Math.floor(1000 + Math.random() * 8999),
-        matches: 0, wins: 0, kills: 0, coins: 0,
-        messages: [], unreadPlayer: 0
-      };
+      currentUser = { name: 'Guest Soldier', email: '', id: 'MSA-' + Math.floor(1000 + Math.random() * 8999), matches: 0, wins: 0, kills: 0, coins: 0, messages: [], unreadPlayer: 0 };
     }
-    var reg = loadRegistry();
-    for (var i = 0; i < reg.length; i++) {
-      if (reg[i].id === currentUser.id) {
-        currentUser.coins = reg[i].coins || 0;
-        currentUser.messages = reg[i].messages || [];
-        currentUser.unreadPlayer = reg[i].unreadPlayer || 0;
-        break;
-      }
-    }
-    syncUserToRegistry(currentUser);
-    updateProfileUI();
+    syncUserToRegistry(currentUser); updateProfileUI();
   }
   function saveAccount() {
     if (currentUser && currentUser.id !== OWNER_ID) {
@@ -828,786 +757,192 @@
     updateProfileUI();
   }
   function updateProfileUI() {
-    var lv = calcLevel(currentUser);
-    var tier = calcTier(currentUser);
-    $('profName').innerHTML = (isOwnerLoggedIn ? '👑 ' + OWNER_ID + ' (' + currentUser.name + ')' : currentUser.name) + ' <span class="rank-badge">' + tier + '</span>';
-    $('profMeta').textContent = 'ID: ' + currentUser.id + ' • Lv.' + lv + ' • 🪙 ' + (currentUser.coins || 0);
+    $('profName').innerHTML = (isOwnerLoggedIn ? '👑 ' + OWNER_ID + ' (' + currentUser.name + ')' : currentUser.name) + ' <span class="rank-badge">' + calcTier(currentUser) + '</span>';
+    $('profMeta').textContent = 'ID: ' + currentUser.id + ' • Lv.' + calcLevel(currentUser) + ' • 🪙 ' + (currentUser.coins || 0);
     $('profStats').textContent = 'W:' + currentUser.wins + ' | K:' + currentUser.kills + ' | M:' + currentUser.matches;
     $('modalStatsText').textContent = 'Matches: ' + currentUser.matches + ' | Wins: ' + currentUser.wins + ' | Kills: ' + currentUser.kills + ' | Coins: ' + (currentUser.coins || 0);
     $('inboxTopBtn').innerHTML = '📩 Inbox' + ((currentUser.unreadPlayer || 0) > 0 ? '<span class="unread-dot">' + currentUser.unreadPlayer + '</span>' : '');
     $('ownerTopBtn').textContent = isOwnerLoggedIn ? '👑 Dashboard' : '👑 Owner';
   }
-
-  window.openAccountModal = function () {
-    $('acEmail').value = '';
-    $('acPass').value = '';
-    $('acUser').value = '';
-    $('acMsg').textContent = '';
-    $('acctModal').classList.add('open');
-  };
+  window.openAccountModal = function () { $('acctModal').classList.add('open'); };
   window.closeAccountModal = function () { $('acctModal').classList.remove('open'); };
-  window.setAcctTab = function (t) {
-    acctTab = t;
-    $('tabLogin').classList.toggle('on', t === 'login');
-    $('tabSignup').classList.toggle('on', t === 'signup');
-    $('acUser').style.display = t === 'signup' ? 'block' : 'none';
-    $('acSubmitBtn').textContent = t === 'signup' ? 'Create Account' : 'Login';
-  };
-  window.continueAsGuest = function () {
-    currentUser = {
-      name: 'Guest Soldier', email: '',
-      id: 'MSA-' + Math.floor(1000 + Math.random() * 8999),
-      matches: 0, wins: 0, kills: 0, coins: 0,
-      messages: [], unreadPlayer: 0
-    };
-    isOwnerLoggedIn = false;
-    saveAccount();
-    $('acMsg').style.color = '#4ade80';
-    $('acMsg').textContent = 'Guest mode active!';
-    setTimeout(closeAccountModal, 500);
-  };
+  window.setAcctTab = function (t) { acctTab = t; $('tabLogin').classList.toggle('on', t === 'login'); $('tabSignup').classList.toggle('on', t === 'signup'); $('acUser').style.display = t === 'signup' ? 'block' : 'none'; $('acSubmitBtn').textContent = t === 'signup' ? 'Create Account' : 'Login'; };
+  window.continueAsGuest = function () { currentUser = { name: 'Guest Soldier', email: '', id: 'MSA-' + Math.floor(1000 + Math.random() * 8999), matches: 0, wins: 0, kills: 0, coins: 0, messages: [], unreadPlayer: 0 }; isOwnerLoggedIn = false; saveAccount(); closeAccountModal(); };
   window.submitAccount = function () {
-    var u = ($('acUser').value || '').trim();
-    var em = ($('acEmail').value || '').trim();
-    var pw = ($('acPass').value || '').trim();
-    if (!em || !pw) {
-      $('acMsg').style.color = '#f87171';
-      $('acMsg').textContent = 'Email/Callsign aur Password dono zaroori hain.';
-      return;
-    }
-    if (em.toUpperCase() === OWNER_ID || (u && u.toUpperCase() === OWNER_ID)) {
-      $('acMsg').style.color = '#f87171';
-      $('acMsg').textContent = 'Owner ID yahan se login nahi hota. 👑 Owner button use karo.';
-      return;
-    }
-    var pwHash = hashPin(pw);
-    var reg = loadRegistry();
-    var existing = null;
-    for (var i = 0; i < reg.length; i++) {
-      if (reg[i].email === em) { existing = reg[i]; break; }
-    }
-    if (acctTab === 'login') {
-      if (!existing || existing.pwHash !== pwHash) {
-        $('acMsg').style.color = '#f87171';
-        $('acMsg').textContent = 'Invalid email ya password.';
-        return;
-      }
-      currentUser = Object.assign({}, existing);
-    } else {
-      if (existing) {
-        $('acMsg').style.color = '#f87171';
-        $('acMsg').textContent = 'Ye account pehle se bana hai. Login karo.';
-        return;
-      }
-      currentUser = {
-        name: u || em.split('@')[0],
-        email: em,
-        pwHash: pwHash,
-        id: 'MSA-' + Math.floor(1000 + Math.random() * 8999),
-        matches: 0, wins: 0, kills: 0, coins: 0, messages: [], unreadPlayer: 0
-      };
-    }
-    isOwnerLoggedIn = false;
-    saveAccount();
-    $('acMsg').style.color = '#4ade80';
-    $('acMsg').textContent = acctTab === 'signup' ? 'Account created!' : 'Logged in as ' + currentUser.name + '!';
-    setTimeout(closeAccountModal, 600);
+    var u = ($('acUser').value || '').trim(), em = ($('acEmail').value || '').trim(), pw = ($('acPass').value || '').trim();
+    if (!em || !pw) return;
+    var reg = loadRegistry(), existing = reg.find(function (x) { return x.email === em; }), h = hashPin(pw);
+    if (acctTab === 'login') { if (!existing || existing.pwHash !== h) { $('acMsg').textContent = 'Invalid login'; return; } currentUser = Object.assign({}, existing); }
+    else { if (existing) { $('acMsg').textContent = 'Exists'; return; } currentUser = { name: u || em.split('@')[0], email: em, pwHash: h, id: 'MSA-' + Math.floor(1000 + Math.random() * 8999), matches: 0, wins: 0, kills: 0, coins: 0, messages: [], unreadPlayer: 0 }; }
+    isOwnerLoggedIn = false; saveAccount(); closeAccountModal();
   };
-
-  // Single Owner Auth (no prefilled ID/PIN, strict verification)
-  window.openOwnerEntry = function () {
-    if (isOwnerLoggedIn) { openOwnerDash(); return; }
-    $('ownerIdInp').value = '';
-    $('ownerPinInp').value = '';
-    $('ownerPinMsg').textContent = '';
-    $('ownerPinModal').classList.add('open');
-  };
-  window.closeOwnerPinModal = function () {
-    $('ownerIdInp').value = '';
-    $('ownerPinInp').value = '';
-    $('ownerPinModal').classList.remove('open');
-  };
+  window.openOwnerEntry = function () { if (isOwnerLoggedIn) { openOwnerDash(); return; } $('ownerPinModal').classList.add('open'); };
+  window.closeOwnerPinModal = function () { $('ownerPinModal').classList.remove('open'); };
   window.submitOwnerLogin = function () {
-    var oid = ($('ownerIdInp').value || '').trim().toUpperCase();
-    var pin = ($('ownerPinInp').value || '').trim();
-    if (oid !== OWNER_ID || !verifyOwnerPin(pin)) {
-      $('ownerPinMsg').textContent = 'Wrong Owner ID ya Secret PIN! Access denied.';
-      return;
-    }
-    isOwnerLoggedIn = true;
-    closeOwnerPinModal();
-    updateProfileUI();
-    openOwnerDash();
-    tone(880, 0.08, 'sine', 0.1);
+    if (($('ownerIdInp').value || '').trim().toUpperCase() !== OWNER_ID || !verifyOwnerPin(($('ownerPinInp').value || '').trim())) { $('ownerPinMsg').textContent = 'Access denied'; return; }
+    isOwnerLoggedIn = true; closeOwnerPinModal(); updateProfileUI(); openOwnerDash();
   };
-  window.logoutOwner = function () {
-    isOwnerLoggedIn = false;
-    closeOwnerDash();
-    updateProfileUI();
-  };
-  window.changeOwnerPin = function () {
-    if (!isOwnerLoggedIn) return;
-    var np = ($('newOwnerPinInp').value || '').trim();
-    if (np.length < 4) { $('ownerDashMsg').style.color = '#f87171'; $('ownerDashMsg').textContent = 'PIN must be at least 4 characters.'; return; }
-    setOwnerPin(np);
-    $('newOwnerPinInp').value = '';
-    $('ownerDashMsg').style.color = '#4ade80';
-    $('ownerDashMsg').textContent = 'Owner PIN updated!';
-  };
-  window.openOwnerDash = function () {
-    if (!isOwnerLoggedIn) { openOwnerEntry(); return; }
-    renderOwnerTable();
-    $('ownerDashMsg').textContent = '';
-    $('ownerDashModal').classList.add('open');
-  };
+  window.logoutOwner = function () { isOwnerLoggedIn = false; closeOwnerDash(); updateProfileUI(); };
+  window.changeOwnerPin = function () { var np = ($('newOwnerPinInp').value || '').trim(); if (np.length >= 4) setOwnerPin(np); };
+  window.openOwnerDash = function () { if (!isOwnerLoggedIn) return; renderOwnerTable(); $('ownerDashModal').classList.add('open'); };
   window.closeOwnerDash = function () { $('ownerDashModal').classList.remove('open'); };
-
   function renderOwnerTable() {
-    var reg = loadRegistry();
-    reg.sort(function (a, b) {
-      return ((b.wins || 0) * 25 + (b.kills || 0) * 5) - ((a.wins || 0) * 25 + (a.kills || 0) * 5);
-    });
-    $('ownerSummaryTxt').textContent = 'Owner: ' + OWNER_ID + ' • Registered Players: ' + reg.length;
-    var tb = $('ownerTableBody'); tb.innerHTML = '';
+    var reg = loadRegistry(), tb = $('ownerTableBody'); tb.innerHTML = '';
+    $('ownerSummaryTxt').textContent = 'Owner: ' + OWNER_ID + ' • Players: ' + reg.length;
     reg.forEach(function (p, i) {
       var tr = document.createElement('tr');
-      var safeId = p.id;
-      tr.innerHTML =
-        '<td>#' + (i + 1) + '</td>' +
-        '<td><b>' + (p.name || 'Player') + '</b></td>' +
-        '<td>' + safeId + '</td>' +
-        '<td><span class="rank-badge">' + calcTier(p) + '</span></td>' +
-        '<td>' + calcLevel(p) + '</td>' +
-        '<td>' + (p.matches || 0) + '/' + (p.wins || 0) + '/' + (p.kills || 0) + '</td>' +
-        '<td>🪙 ' + (p.coins || 0) + '</td>' +
-        '<td>' +
-          '<button class="btn" type="button" style="padding:3px 7px;font-size:10px;margin-right:4px" onclick="openRewardModal(\'' + safeId + '\')">🎁 Reward</button>' +
-          '<button class="btn" type="button" style="padding:3px 7px;font-size:10px" onclick="openOwnerChat(\'' + safeId + '\')">💬 Chat</button>' +
-        '</td>';
+      tr.innerHTML = '<td>#' + (i + 1) + '</td><td><b>' + p.name + '</b></td><td>' + p.id + '</td><td>' + calcTier(p) + '</td><td>' + calcLevel(p) + '</td><td>' + p.matches + '/' + p.wins + '/' + p.kills + '</td><td>🪙 ' + (p.coins || 0) + '</td><td><button class="btn" type="button" onclick="openRewardModal(\'' + p.id + '\')">🎁</button> <button class="btn" type="button" onclick="openOwnerChat(\'' + p.id + '\')">💬</button></td>';
       tb.appendChild(tr);
     });
   }
-  window.openRewardModal = function (pid) {
-    if (!isOwnerLoggedIn) return;
-    ownerTargetId = pid;
-    var reg = loadRegistry();
-    var p = reg.find(function (x) { return x.id === pid; });
-    $('rewardTargetTxt').textContent = p ? ('Sending reward to: ' + p.name + ' (' + p.id + ')') : '';
-    $('rewardAmtInp').value = 100;
-    $('rewardNoteInp').value = '';
-    $('rewardModal').classList.add('open');
-  };
+  window.openRewardModal = function (pid) { ownerTargetId = pid; $('rewardModal').classList.add('open'); };
   window.closeRewardModal = function () { $('rewardModal').classList.remove('open'); };
   window.setRewardAmt = function (n) { $('rewardAmtInp').value = n; };
   window.confirmSendReward = function () {
-    if (!isOwnerLoggedIn) return;
-    var amt = Math.max(1, parseInt($('rewardAmtInp').value, 10) || 0);
-    var note = ($('rewardNoteInp').value || '').trim();
-    var reg = loadRegistry();
-    var p = reg.find(function (x) { return x.id === ownerTargetId; });
-    if (!p) return;
-    p.coins = (p.coins || 0) + amt;
-    if (!Array.isArray(p.messages)) p.messages = [];
-    p.messages.push({
-      from: 'reward',
-      text: '🎁 Owner sent +' + amt + ' Coins!' + (note ? ' — "' + note + '"' : ''),
-      time: new Date().toLocaleTimeString()
-    });
-    p.unreadPlayer = (p.unreadPlayer || 0) + 1;
-    saveRegistry(reg);
-    if (currentUser && currentUser.id === p.id) {
-      currentUser.coins = p.coins;
-      currentUser.messages = p.messages;
-      currentUser.unreadPlayer = p.unreadPlayer;
-      updateProfileUI();
-    }
-    closeRewardModal();
-    renderOwnerTable();
-    $('ownerDashMsg').style.color = '#4ade80';
-    $('ownerDashMsg').textContent = 'Sent +' + amt + ' Coins to ' + p.name + '!';
-    tone(740, 0.1, 'triangle', 0.12);
+    var amt = Math.max(1, parseInt($('rewardAmtInp').value, 10) || 0), reg = loadRegistry(), p = reg.find(function (x) { return x.id === ownerTargetId; });
+    if (!p) return; p.coins = (p.coins || 0) + amt; saveRegistry(reg); closeRewardModal(); renderOwnerTable();
   };
-  window.openOwnerChat = function (pid) {
-    if (!isOwnerLoggedIn) return;
-    chatTargetId = pid; chatAsOwner = true;
-    var reg = loadRegistry();
-    var p = reg.find(function (x) { return x.id === pid; });
-    $('chatModalTitle').textContent = '👑 Chat with ' + (p ? p.name : pid);
-    renderChatMessages(p ? (p.messages || []) : []);
-    $('chatModal').classList.add('open');
-  };
-  window.openInboxModal = function () {
-    chatTargetId = currentUser.id; chatAsOwner = false;
-    var reg = loadRegistry();
-    var p = reg.find(function (x) { return x.id === currentUser.id; });
-    if (p) {
-      p.unreadPlayer = 0; currentUser.unreadPlayer = 0;
-      currentUser.messages = p.messages || [];
-      saveRegistry(reg); updateProfileUI();
-    }
-    $('chatModalTitle').textContent = '📩 Inbox / Chat with Owner';
-    renderChatMessages(currentUser.messages || []);
-    $('chatModal').classList.add('open');
-  };
+  window.openOwnerChat = function (pid) { chatTargetId = pid; chatAsOwner = true; var p = loadRegistry().find(function (x) { return x.id === pid; }); renderChatMessages(p ? p.messages : []); $('chatModal').classList.add('open'); };
+  window.openInboxModal = function () { chatTargetId = currentUser.id; chatAsOwner = false; renderChatMessages(currentUser.messages || []); $('chatModal').classList.add('open'); };
   window.closeChatModal = function () { $('chatModal').classList.remove('open'); };
   function renderChatMessages(msgs) {
     var box = $('chatBox'); box.innerHTML = '';
-    if (!msgs || !msgs.length) {
-      box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px">No messages yet.</div>';
-      return;
-    }
-    msgs.forEach(function (m) {
-      var d = document.createElement('div');
-      d.className = 'chat-msg ' + (m.from === 'reward' ? 'reward' : m.from === 'owner' ? 'owner' : 'player');
-      d.innerHTML = (m.from === 'owner' ? '<b>Owner:</b> ' : m.from === 'player' ? '<b>Player:</b> ' : '') + m.text + '<small>' + (m.time || '') + '</small>';
-      box.appendChild(d);
+    (msgs || []).forEach(function (m) {
+      var d = document.createElement('div'); d.className = 'chat-msg ' + (m.from || 'player');
+      d.innerHTML = m.text + '<small>' + (m.time || '') + '</small>'; box.appendChild(d);
     });
-    box.scrollTop = box.scrollHeight;
   }
   window.sendChatMsg = function () {
-    var txt = ($('chatInp').value || '').trim();
-    if (!txt || !chatTargetId) return;
-    var reg = loadRegistry();
-    var p = reg.find(function (x) { return x.id === chatTargetId; });
-    if (!p) return;
-    if (!Array.isArray(p.messages)) p.messages = [];
-    p.messages.push({ from: chatAsOwner ? 'owner' : 'player', text: txt, time: new Date().toLocaleTimeString() });
-    if (chatAsOwner) p.unreadPlayer = (p.unreadPlayer || 0) + 1;
-    saveRegistry(reg);
-    if (currentUser && currentUser.id === p.id) {
-      currentUser.messages = p.messages; currentUser.unreadPlayer = p.unreadPlayer; updateProfileUI();
-    }
-    $('chatInp').value = '';
-    renderChatMessages(p.messages);
+    var txt = ($('chatInp').value || '').trim(); if (!txt) return;
+    var reg = loadRegistry(), p = reg.find(function (x) { return x.id === chatTargetId; }); if (!p) return;
+    p.messages = p.messages || []; p.messages.push({ from: chatAsOwner ? 'owner' : 'player', text: txt, time: new Date().toLocaleTimeString() });
+    saveRegistry(reg); $('chatInp').value = ''; renderChatMessages(p.messages);
   };
 
-  // Live Voice Chat (Mic + Level Meter + Squad Mute + BroadcastChannel sync)
-  var micActive = false, voiceMuted = false, micStream = null, micAnalyser = null, micData = null, micTimer = null;
-  var voiceChan = null;
-  try {
-    if ('BroadcastChannel' in window) {
-      voiceChan = new BroadcastChannel('msaonu_voice_v1');
-      voiceChan.onmessage = function (ev) {
-        var d = ev.data || {};
-        if (d.type === 'speaking' && d.sender !== currentUser.id && !voiceMuted && state === 'play') {
-          var vb = $('voiceBanner');
-          vb.style.display = 'block';
-          vb.textContent = '🎙️ ' + (d.name || 'Squadmate') + ' speaking...';
-          clearTimeout(vb._t);
-          vb._t = setTimeout(function () { vb.style.display = micActive ? 'block' : 'none'; }, 900);
-        }
-      };
-    }
-  } catch (e) {}
-
-  function setMicUI(on, pct, label) {
-    $('lobbyMicDot').classList.toggle('live', on && !voiceMuted);
-    $('lobbyMicDot').classList.toggle('muted', on && voiceMuted);
-    $('hudMicDot').classList.toggle('live', on && !voiceMuted);
-    $('hudMicDot').classList.toggle('muted', on && voiceMuted);
-    $('lobbyMicBtn').textContent = label || (on ? (voiceMuted ? '🔇 Muted' : '🎙️ Voice Live') : '🎙️ Voice Off');
-    $('hudMicBtn').textContent = on ? (voiceMuted ? '🔇' : '🎙️ ON') : '🎙️';
-    $('hudMuteBtn').textContent = voiceMuted ? '🔇' : '🔊';
-    var showPct = (on && !voiceMuted) ? pct : 0;
-    $('lobbyMicFill').style.width = showPct + '%';
-    $('hudMicFill').style.width = showPct + '%';
-    if (state === 'play') {
-      $('voiceBanner').style.display = on ? 'block' : 'none';
-      $('voiceBanner').textContent = voiceMuted ? '🔇 Squad Voice Muted' : '🎙️ Live Squad Voice Active';
-    }
-  }
-  function stopMic() {
-    micActive = false;
-    if (micTimer) { clearInterval(micTimer); micTimer = null; }
-    if (micStream) {
-      try { micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-      micStream = null;
-    }
-    micAnalyser = null; setMicUI(false, 0);
-  }
-  window.toggleVoiceMute = function () {
-    voiceMuted = !voiceMuted;
-    if (micStream) {
-      try { micStream.getAudioTracks().forEach(function (t) { t.enabled = !voiceMuted; }); } catch (e) {}
-    }
-    setMicUI(micActive, 10);
-  };
-  function toggleMic() {
-    au();
-    if (micActive) { stopMic(); return; }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setMicUI(false, 0, '🎙️ N/A'); return;
-    }
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
-      micStream = stream; micActive = true; voiceMuted = false;
-      try {
-        var src = AC.createMediaStreamSource(stream);
-        micAnalyser = AC.createAnalyser(); micAnalyser.fftSize = 64;
-        micData = new Uint8Array(micAnalyser.frequencyBinCount);
-        src.connect(micAnalyser);
-      } catch (e) {}
-      setMicUI(true, 15);
-      micTimer = setInterval(function () {
-        if (!micActive) return;
-        var pct = 12;
-        if (micAnalyser && micData && !voiceMuted) {
-          micAnalyser.getByteFrequencyData(micData);
-          var sum = 0; for (var i = 0; i < micData.length; i++) sum += micData[i];
-          pct = Math.min(100, Math.round((sum / micData.length) * 1.4));
-          if (pct > 24 && voiceChan) {
-            try { voiceChan.postMessage({ type: 'speaking', sender: currentUser.id, name: currentUser.name }); } catch (e) {}
-          }
-        }
-        setMicUI(true, pct);
-      }, 95);
-    }).catch(function () { setMicUI(false, 0, '🎙️ Denied'); });
-  }
-  $('lobbyMicBtn').addEventListener('click', toggleMic);
-  $('hudMicBtn').addEventListener('click', toggleMic);
-
-  var AC = null, bgmOn = true, bgmTimer = null, bgmStep = 0;
-  var engineOsc = null, engineGain = null, engineFilter = null;
-  var footTimer = 0;
-
-  function au() {
-    try {
-      if (!AC) {
-        var Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) AC = new Ctx();
-      }
-      if (AC && AC.state === 'suspended') AC.resume();
-    } catch (e) {}
-  }
+  // Voice & Audio
+  var micActive = false, voiceMuted = false, AC = null, bgmOn = true, bgmTimer = null, bgmStep = 0;
+  function au() { try { if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } if (AC && AC.state === 'suspended') AC.resume(); } catch (e) {} }
   function tone(freq, dur, type, vol, endFreq) {
     if (!AC) return;
     try {
       var t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
       if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
-      g.gain.setValueAtTime(vol || 0.1, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g); g.connect(AC.destination);
-      o.start(t); o.stop(t + dur);
+      g.gain.setValueAtTime(vol || 0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
     } catch (e) {}
   }
   function noise(dur, vol, cutoff, hp) {
     if (!AC) return;
     try {
-      var n = Math.max(1, Math.floor(AC.sampleRate * dur));
-      var buf = AC.createBuffer(1, n, AC.sampleRate);
-      var data = buf.getChannelData(0);
-      for (var i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+      var n = Math.max(1, Math.floor(AC.sampleRate * dur)), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
       var s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
       s.buffer = buf; f.type = hp ? 'highpass' : 'lowpass'; f.frequency.value = cutoff || 1600;
-      g.gain.setValueAtTime(vol || 0.14, AC.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+      g.gain.setValueAtTime(vol || 0.14, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
       s.connect(f); f.connect(g); g.connect(AC.destination); s.start();
     } catch (e) {}
   }
-  function sndWeapon(idx) {
-    if (!AC) return;
-    if (idx === 0) { noise(0.11, 0.28, 1700); tone(130, 0.10, 'sawtooth', 0.18, 42); }
-    else if (idx === 1) { noise(0.075, 0.22, 2900); tone(210, 0.06, 'square', 0.10, 75); }
-    else if (idx === 2) {
-      noise(0.18, 0.38, 3200); tone(160, 0.22, 'sawtooth', 0.24, 30);
-      setTimeout(function () { noise(0.32, 0.16, 900); }, 120);
-    } else if (idx === 3) { noise(0.06, 0.18, 2600); tone(280, 0.05, 'triangle', 0.12, 95); }
-    else { noise(0.35, 0.28, 1400); tone(190, 0.32, 'sawtooth', 0.14, 65); }
-  }
-  function sndBoom() { noise(0.55, 0.48, 460); tone(85, 0.48, 'sawtooth', 0.26, 22); }
-  function sndCrash() { noise(0.22, 0.30, 880); tone(110, 0.16, 'triangle', 0.18, 35); }
-  function sndHorn() { tone(360, 0.24, 'sawtooth', 0.14); tone(440, 0.24, 'sawtooth', 0.12); }
-  function sndReload() { tone(920, 0.05, 'square', 0.08); setTimeout(function () { tone(620, 0.06, 'square', 0.08); }, 170); }
-  function sndPickup() { tone(660, 0.08, 'sine', 0.12, 990); setTimeout(function () { tone(1100, 0.09, 'triangle', 0.1); }, 80); }
-  function sndFootstep(inWater) {
-    if (inWater) noise(0.12, 0.10, 1200);
-    else { noise(0.045, 0.055, 620); tone(95, 0.04, 'sine', 0.035, 48); }
-  }
-  function updateEngineSound(veh) {
-    if (!AC) return;
-    try {
-      if (!veh) {
-        if (engineGain) engineGain.gain.setTargetAtTime(0.0001, AC.currentTime, 0.12);
-        return;
-      }
-      if (!engineOsc) {
-        engineOsc = AC.createOscillator();
-        engineFilter = AC.createBiquadFilter();
-        engineGain = AC.createGain();
-        engineOsc.type = 'sawtooth';
-        engineFilter.type = 'lowpass';
-        engineFilter.frequency.value = 320;
-        engineGain.gain.value = 0.0001;
-        engineOsc.connect(engineFilter);
-        engineFilter.connect(engineGain);
-        engineGain.connect(AC.destination);
-        engineOsc.start();
-      }
-      var spd = Math.abs(veh.speed || 0);
-      if (veh.type === 'jet') {
-        engineOsc.type = 'sawtooth';
-        engineOsc.frequency.setTargetAtTime(110 + spd * 2.2, AC.currentTime, 0.08);
-        engineFilter.frequency.setTargetAtTime(900 + spd * 8, AC.currentTime, 0.08);
-        engineGain.gain.setTargetAtTime(0.065, AC.currentTime, 0.1);
-      } else if (veh.type === 'heli') {
-        engineOsc.type = 'square';
-        engineOsc.frequency.setTargetAtTime(28 + spd * 0.4, AC.currentTime, 0.08);
-        engineFilter.frequency.setTargetAtTime(260, AC.currentTime, 0.08);
-        engineGain.gain.setTargetAtTime(0.055, AC.currentTime, 0.1);
-      } else {
-        engineOsc.type = veh.type === 'bike' ? 'sawtooth' : 'triangle';
-        var base = veh.type === 'truck' ? 42 : veh.type === 'bike' ? 75 : 54;
-        engineOsc.frequency.setTargetAtTime(base + spd * 1.4, AC.currentTime, 0.08);
-        engineFilter.frequency.setTargetAtTime(300 + spd * 4, AC.currentTime, 0.08);
-        engineGain.gain.setTargetAtTime(0.032 + Math.min(0.04, spd * 0.001), AC.currentTime, 0.1);
-      }
-    } catch (e) {}
-  }
-  function sndCheer() {
-    noise(1.25, 0.24, 1900);
-    [523, 659, 784, 1046].forEach(function (f, i) {
-      setTimeout(function () { tone(f, 0.36, 'triangle', 0.14); }, i * 130);
-    });
-  }
-  function speakWelcome() {
-    try {
-      if (window.speechSynthesis) {
-        var u = new SpeechSynthesisUtterance('Welcome to MSAONU ARMY');
-        u.rate = 1.0; u.pitch = 0.95;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      }
-    } catch (e) {}
-    [392, 523, 659].forEach(function (f, i) {
-      setTimeout(function () { tone(f, 0.22, 'sawtooth', 0.07); }, i * 95);
-    });
-  }
-  function startBgm() {
-    if (bgmTimer) clearInterval(bgmTimer);
-    if (!bgmOn) return;
-    var bass = [110, 110, 117, 110, 147, 131, 117, 98];
-    var lead = [440, 0, 466, 523, 0, 587, 523, 466, 440, 0, 392, 440, 0, 349, 392, 440];
-    bgmTimer = setInterval(function () {
-      if (state !== 'play' || !bgmOn) return;
-      var s = bgmStep;
-      if (s % 4 === 0) tone(95, 0.12, 'sine', 0.11, 36);
-      if (s % 4 === 2) noise(0.08, 0.045, 2200, true);
-      else noise(0.03, 0.02, 5000, true);
-      tone(bass[s % bass.length], 0.18, 'sawtooth', 0.028, 72);
-      var note = lead[s % lead.length];
-      if (note > 0 && s % 2 === 0) tone(note, 0.14, 'triangle', 0.026);
-      bgmStep++;
-    }, 185);
-  }
-  window.toggleBgm = function () {
-    au(); bgmOn = !bgmOn; $('bgmBtn').textContent = bgmOn ? '🎵' : '🔇';
-    if (bgmOn) startBgm();
-  };
-
-  window.dismissRotate = function () {
-    $('rotatePrompt').classList.remove('active');
-    $('rotatePrompt').style.display = 'none';
-  };
-  window.goFullscreen = function () {
-    try {
-      var el = document.documentElement;
-      if (el.requestFullscreen) el.requestFullscreen();
-      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
-    } catch (e) {}
-  };
-  window.toggleLang = function () {
-    lang = lang === 'hi' ? 'en' : 'hi';
-    $('startBtn').textContent = lang === 'hi' ? 'खेलना शुरू करो / START MATCH' : 'START MATCH';
-    renderLobbyChips();
-  };
+  function sndWeapon(i) { noise(0.1, 0.22, 1800); tone(160 - i * 15, 0.08, 'sawtooth', 0.14, 50); }
+  function sndBoom() { noise(0.5, 0.4, 460); tone(85, 0.4, 'sawtooth', 0.2, 22); }
+  function sndHorn() { tone(360, 0.22, 'sawtooth', 0.12); }
+  function sndReload() { tone(700, 0.08, 'square', 0.08); }
+  function sndPickup() { tone(880, 0.08, 'sine', 0.12); }
+  window.toggleVoiceMute = function () { voiceMuted = !voiceMuted; };
+  window.toggleBgm = function () { bgmOn = !bgmOn; $('bgmBtn').textContent = bgmOn ? '🎵' : '🔇'; };
+  window.dismissRotate = function () { $('rotatePrompt').classList.remove('active'); $('rotatePrompt').style.display = 'none'; };
+  window.goFullscreen = function () { try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch (e) {} };
+  window.toggleLang = function () { lang = lang === 'hi' ? 'en' : 'hi'; renderLobbyChips(); };
   window.toggleMinimap = function () { $('minimap').classList.toggle('big'); };
 
   function renderLobbyChips() {
     var mc = $('mapChips'); mc.innerHTML = '';
-    MAPS.forEach(function (m) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip' + (selectedMap.id === m.id ? ' on' : '');
-      b.textContent = lang === 'hi' ? m.hi : m.name;
-      b.onclick = function () { selectedMap = m; renderLobbyChips(); };
-      mc.appendChild(b);
-    });
+    MAPS.forEach(function (m) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (selectedMap.id === m.id ? ' on' : ''); b.textContent = lang === 'hi' ? m.hi : m.name; b.onclick = function () { selectedMap = m; renderLobbyChips(); }; mc.appendChild(b); });
     var bc = $('bgChips'); bc.innerHTML = '';
-    BG_THEMES.forEach(function (bg) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip' + (selectedBg.id === bg.id ? ' on' : '');
-      b.textContent = bg.label;
-      b.onclick = function () { selectedBg = bg; $('lobby').style.background = bg.lobbyBg; renderLobbyChips(); };
-      bc.appendChild(b);
-    });
+    BG_THEMES.forEach(function (bg) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (selectedBg.id === bg.id ? ' on' : ''); b.textContent = bg.label; b.onclick = function () { selectedBg = bg; $('lobby').style.background = bg.lobbyBg; renderLobbyChips(); }; bc.appendChild(b); });
     var md = $('modeChips'); md.innerHTML = '';
-    MODES.forEach(function (m) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip' + (selectedMode.id === m.id ? ' on' : '');
-      b.textContent = m.label;
-      b.onclick = function () {
-        selectedMode = m;
-        $('customTeamRow').style.display = m.id === 'custom' ? 'flex' : 'none';
-        renderLobbyChips();
-      };
-      md.appendChild(b);
-    });
-    $('teamInfo').textContent = selectedMode.teams + '×' + selectedMode.size;
-
+    MODES.forEach(function (m) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (selectedMode.id === m.id ? ' on' : ''); b.textContent = m.label; b.onclick = function () { selectedMode = m; $('customTeamRow').style.display = m.id === 'custom' ? 'flex' : 'none'; renderLobbyChips(); }; md.appendChild(b); });
     var cp = $('custPanel'); cp.innerHTML = '';
     CUST_OPTS.forEach(function (row) {
-      var d = document.createElement('div'); d.className = 'chips'; d.style.alignItems = 'center';
-      var lbl = document.createElement('span');
-      lbl.style.fontSize = '11px'; lbl.style.color = '#b7c2aa'; lbl.style.minWidth = '54px';
-      lbl.textContent = row.label + ':'; d.appendChild(lbl);
-      row.opts.forEach(function (o, i) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'chip' + (cust[row.k] === i ? ' on' : '');
-        b.textContent = o;
-        b.onclick = function () { cust[row.k] = i; renderLobbyChips(); rebuildPreviewAvatar(); };
-        d.appendChild(b);
-      });
+      var d = document.createElement('div'); d.className = 'chips';
+      row.opts.forEach(function (o, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (cust[row.k] === i ? ' on' : ''); b.textContent = o; b.onclick = function () { cust[row.k] = i; renderLobbyChips(); rebuildPreviewAvatar(); }; d.appendChild(b); });
       cp.appendChild(d);
     });
   }
-
   function renderWeaponBar() {
     var wb = $('wbar'); wb.innerHTML = '';
     if (!player) return;
     WEAPONS.forEach(function (w, i) {
-      var d = document.createElement('button');
-      d.type = 'button'; d.className = 'wslot' + (player.w === i ? ' on' : '');
-      d.innerHTML = w.name + '<small>' + (player.rl > 0 && player.w === i ? 'RLD' : player.ammo[i]) + '</small>';
-      d.onclick = function () { if (player && !player.v) { player.w = i; player.rl = 0; renderWeaponBar(); } };
-      wb.appendChild(d);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'wslot' + (player.w === i ? ' on' : '');
+      b.innerHTML = w.name + '<small>' + player.ammo[i] + '</small>';
+      b.onclick = function () { if (player && !player.v) { player.w = i; renderWeaponBar(); } };
+      wb.appendChild(b);
     });
   }
 
   var hasThree = typeof THREE !== 'undefined';
-  var WORLD_SIZE = 760, HALF_WORLD = WORLD_SIZE / 2;
-  var RIVER_Z = -38, RIVER_HALF = 22;
-  var BRIDGE_XS = [-200, -55, 85, 220];
+  var WORLD_SIZE = 50000, HALF_WORLD = WORLD_SIZE / 2;
+  var RIVER_Z = -9500, RIVER_HALF = 950;
 
+  function getTerrainY(x, z) {
+    if (terrain50 && typeof terrain50.getHeight === 'function') return terrain50.getHeight(x, z);
+    return 0;
+  }
   function isWater(x, z) {
-    if (Math.abs(z - RIVER_Z) < RIVER_HALF) {
-      for (var i = 0; i < BRIDGE_XS.length; i++) {
-        if (Math.abs(x - BRIDGE_XS[i]) < 15) return false;
-      }
-      return true;
+    if (terrain50 && typeof terrain50.getHeight === 'function') {
+      return terrain50.getHeight(x, z) < (terrain50.waterLevel ?? 0) + 0.5;
     }
-    return false;
-  }
-  function makeGrainTexture(hexColor, accentHex) {
-    var cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
-    var c = cv.getContext('2d');
-    c.fillStyle = '#' + hexColor.toString(16).padStart(6, '0'); c.fillRect(0, 0, 256, 256);
-    c.fillStyle = '#' + accentHex.toString(16).padStart(6, '0');
-    for (var i = 0; i < 650; i++) {
-      c.globalAlpha = 0.14 + Math.random() * 0.2;
-      c.fillRect(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 6, 3 + Math.random() * 6);
-    }
-    var tex = new THREE.CanvasTexture(cv);
-    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(22, 22);
-    return tex;
-  }
-  function makeRoadTexture() {
-    var cv = document.createElement('canvas'); cv.width = 128; cv.height = 256;
-    var c = cv.getContext('2d');
-    c.fillStyle = '#484c52'; c.fillRect(0, 0, 128, 256);
-    c.fillStyle = '#f4c430';
-    for (var y = 10; y < 256; y += 52) c.fillRect(60, y, 8, 28);
-    var tex = new THREE.CanvasTexture(cv);
-    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 18);
-    return tex;
-  }
-  function makeLabelTexture(txt) {
-    var cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
-    var c = cv.getContext('2d');
-    c.fillStyle = '#3f5a2a'; c.fillRect(0, 0, 256, 64);
-    c.fillStyle = '#f4c430'; c.font = 'bold 26px system-ui, sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 128, 32);
-    return new THREE.CanvasTexture(cv);
+    return Math.abs(z - RIVER_Z) < RIVER_HALF;
   }
 
   function createSoldierMesh(A, teamColor) {
     var g = new THREE.Group();
-    var matU = new THREE.MeshLambertMaterial({ color: UNIFORM_COLORS[A.u || 0] });
-    var matSk = new THREE.MeshLambertMaterial({ color: SKIN_COLORS[A.sk || 1] });
-    var matBoot = new THREE.MeshLambertMaterial({ color: 0x1a1a1a });
-    var matVest = new THREE.MeshLambertMaterial({ color: 0x3b442b });
-
-    var torso = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.5, 0.72), matU); torso.position.y = 2.4; g.add(torso);
-    var vest = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.15, 0.84), matVest); vest.position.y = 2.5; g.add(vest);
-    if (A.a) {
-      var bag = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.2, 0.55), new THREE.MeshLambertMaterial({ color: 0x5c4d32 }));
-      bag.position.set(0, 2.5, -0.62); g.add(bag);
-    }
-    var legL = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.65, 0.48), matU); legL.position.set(-0.34, 0.9, 0); g.add(legL);
-    var bootL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.65), matBoot); bootL.position.set(0, -0.78, 0.08); legL.add(bootL);
-    var legR = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.65, 0.48), matU); legR.position.set(0.34, 0.9, 0); g.add(legR);
-    var bootR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, 0.65), matBoot); bootR.position.set(0, -0.78, 0.08); legR.add(bootR);
-    var armL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.2, 0.38), matU); armL.position.set(-0.88, 2.48, 0.25); armL.rotation.x = -0.6; g.add(armL);
-    var armR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.2, 0.38), matU); armR.position.set(0.88, 2.48, 0.35); armR.rotation.x = -0.9; g.add(armR);
-    var gun = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 2.2), new THREE.MeshLambertMaterial({ color: 0x1f2428 }));
-    gun.position.set(0.55, 2.4, 1.25); g.add(gun);
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 12), matSk); head.position.y = 3.65; g.add(head);
-    if (A.hr < 2 && !A.h) {
-      var hair = new THREE.Mesh(new THREE.SphereGeometry(0.52, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshLambertMaterial({ color: 0x1d1714 }));
-      hair.position.y = 3.72; g.add(hair);
-    }
-    if (A.h === 1) {
-      var helm = new THREE.Mesh(new THREE.SphereGeometry(0.58, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), new THREE.MeshLambertMaterial({ color: 0x3b4828 }));
-      helm.position.y = 3.74; g.add(helm);
-    } else if (A.h === 2) {
-      var turb = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.22, 8, 16), new THREE.MeshLambertMaterial({ color: 0xd97724 }));
-      turb.rotation.x = Math.PI / 2; turb.position.y = 3.92; g.add(turb);
-      var tTop = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 8), new THREE.MeshLambertMaterial({ color: 0xc2651a }));
-      tTop.position.y = 3.96; g.add(tTop);
-    } else if (A.h === 3) {
-      var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.26, 12), new THREE.MeshLambertMaterial({ color: 0x2a3f5f }));
-      cap.position.y = 4.02; g.add(cap);
-    }
-    var ring = new THREE.Mesh(
-      new THREE.RingGeometry(1.05, 1.32, 20),
-      new THREE.MeshBasicMaterial({ color: teamColor || 0xf4c430, side: THREE.DoubleSide })
-    );
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
-    g.userData = { legL: legL, legR: legR, gun: gun };
+    var body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.8, 0.8), new THREE.MeshLambertMaterial({ color: UNIFORM_COLORS[A.u || 0] }));
+    body.position.y = 2.2; g.add(body);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 10), new THREE.MeshLambertMaterial({ color: SKIN_COLORS[A.sk || 1] }));
+    head.position.y = 3.6; g.add(head);
+    var ring = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.3, 16), new THREE.MeshBasicMaterial({ color: teamColor || 0xf4c430, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.2; g.add(ring);
+    g.userData = { legL: body, legR: body };
     return g;
   }
-
   function createVehicleMesh(type) {
     var g = new THREE.Group();
-    var brandMat = new THREE.MeshLambertMaterial({ map: makeLabelTexture('MSAONU ARMY') });
-    var dark = new THREE.MeshLambertMaterial({ color: 0x222222 });
-    var olive = new THREE.MeshLambertMaterial({ color: 0x4b5d33 });
-    var glass = new THREE.MeshLambertMaterial({ color: 0x9ad0e8, transparent: true, opacity: 0.72 });
-
-    if (type === 'jeep') {
-      var body = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.4, 6.4), brandMat); body.position.y = 1.25; g.add(body);
-      var cab = new THREE.Mesh(new THREE.BoxGeometry(3.1, 1.3, 2.8), glass); cab.position.set(0, 2.4, 0.3); g.add(cab);
-      [[-1.8, -2], [1.8, -2], [-1.8, 2], [1.8, 2]].forEach(function (w) {
-        var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.6, 12), dark);
-        wh.rotation.z = Math.PI / 2; wh.position.set(w[0], 0.75, w[1]); g.add(wh);
-      });
-    } else if (type === 'truck') {
-      var bed = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.8, 9.2), brandMat); bed.position.set(0, 2.3, -0.5); g.add(bed);
-      var front = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.1, 2.8), olive); front.position.set(0, 1.9, 4.2); g.add(front);
-    } else if (type === 'sedan') {
-      var sb = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 6.0), brandMat); sb.position.y = 1.0; g.add(sb);
-      var top = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.9, 3.0), glass); top.position.y = 1.9; g.add(top);
-    } else if (type === 'bike') {
-      var frame = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.1, 3.4), brandMat); frame.position.y = 1.0; g.add(frame);
-    } else if (type === 'boat') {
-      var hull = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.2, 8.2), brandMat); hull.position.y = 0.5; g.add(hull);
-      var deck = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.9, 2.8), glass); deck.position.set(0, 1.4, -0.5); g.add(deck);
-    } else if (type === 'heli') {
-      var f = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 8.2), brandMat); f.position.y = 2.0; g.add(f);
-      var tail = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 6.2), olive); tail.position.set(0, 2.4, -6.5); g.add(tail);
-      var r1 = new THREE.Mesh(new THREE.BoxGeometry(12, 0.14, 0.55), dark); r1.position.y = 3.5; g.add(r1);
-      var r2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 12), dark); r2.position.y = 3.5; g.add(r2);
+    var col = type === 'boat' ? 0x1d4e63 : type === 'jet' ? 0x6b7c8a : 0x4b5d33;
+    var body = new THREE.Mesh(new THREE.BoxGeometry(type === 'boat' ? 4.2 : 3.6, 2.2, type === 'boat' ? 9.5 : 6.8), new THREE.MeshLambertMaterial({ color: col }));
+    body.position.y = 1.6; g.add(body);
+    if (type === 'heli') {
+      var r1 = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 0.6), new THREE.MeshBasicMaterial({ color: 0x111111 })); r1.position.y = 3.6; g.add(r1);
+      var r2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, 14), new THREE.MeshBasicMaterial({ color: 0x111111 })); r2.position.y = 3.6; g.add(r2);
       g.userData.rotor = r1; g.userData.rotor2 = r2;
-    } else if (type === 'jet') {
-      var jetBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.2, 10.5), new THREE.MeshLambertMaterial({ color: 0x6b7c8a })); jetBody.position.y = 2.2; g.add(jetBody);
-      var wing = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.25, 3.6), brandMat); wing.position.set(0, 2.0, -0.5); g.add(wing);
-      var canopy = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.8, 2.8), glass); canopy.position.set(0, 3.0, 1.8); g.add(canopy);
-      var burn = new THREE.Mesh(new THREE.ConeGeometry(0.65, 2.4, 10), new THREE.MeshBasicMaterial({ color: 0xff8800 }));
-      burn.rotation.x = -Math.PI / 2; burn.position.set(0, 2.2, -6.2); g.add(burn);
     }
-    return g;
-  }
-
-  function createLootMesh(type, rarityColor) {
-    var g = new THREE.Group();
-    var ring = new THREE.Mesh(
-      new THREE.RingGeometry(1.0, 1.35, 20),
-      new THREE.MeshBasicMaterial({ color: rarityColor, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
-    );
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
-
-    var item = new THREE.Group();
-    item.position.y = 1.0;
-
-    if (type === 'awm' || type === 'm416' || type === 'ak47') {
-      var bodyCol = type === 'awm' ? 0x3b4d2b : type === 'm416' ? 0x22262b : 0x5c381f;
-      var len = type === 'awm' ? 3.2 : 2.3;
-      var barrel = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, len), new THREE.MeshLambertMaterial({ color: 0x1a1d21 }));
-      item.add(barrel);
-      var stock = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.42, 0.9), new THREE.MeshLambertMaterial({ color: bodyCol }));
-      stock.position.set(0, -0.08, -len * 0.35); item.add(stock);
-      var mag = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.55, 0.28), new THREE.MeshLambertMaterial({ color: 0x111111 }));
-      mag.position.set(0, -0.35, 0.15); mag.rotation.x = 0.25; item.add(mag);
-      if (type === 'awm') {
-        var scope = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.95, 8), new THREE.MeshLambertMaterial({ color: 0x111111 }));
-        scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.28, 0.1); item.add(scope);
-      }
-    } else if (type === 'medkit') {
-      var bag = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 0.8), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
-      item.add(bag);
-      var c1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.84), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-      var c2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.56, 0.84), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-      item.add(c1); item.add(c2);
-    } else if (type === 'ammo') {
-      for (var i = -1; i <= 1; i++) {
-        var clip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.65, 0.5), new THREE.MeshLambertMaterial({ color: 0xd9a017 }));
-        clip.position.set(i * 0.34, 0, 0); item.add(clip);
-      }
-    } else if (type === 'vest') {
-      var vest = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.2, 0.5), new THREE.MeshLambertMaterial({ color: 0x2f3b28 }));
-      item.add(vest);
-      var plate = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 0.56), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
-      item.add(plate);
-    } else {
-      var sph = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), new THREE.MeshLambertMaterial({ color: 0x4b5d33 }));
-      item.add(sph);
-      var pin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 8), new THREE.MeshLambertMaterial({ color: 0x9ca3af }));
-      pin.position.y = 0.48; item.add(pin);
-    }
-    g.add(item);
-    g.userData.item = item;
     return g;
   }
 
   var pvScene, pvCam, pvRenderer, pvAvatar = null;
   function initPreview() {
     if (!hasThree) return;
-    try {
-      pvRenderer = new THREE.WebGLRenderer({ canvas: $('previewCanvas'), alpha: true, antialias: true });
-      pvRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      pvScene = new THREE.Scene();
-      pvCam = new THREE.PerspectiveCamera(40, 1.2, 0.1, 50);
-      pvCam.position.set(0, 2.8, 8.2); pvCam.lookAt(0, 2.1, 0);
-      pvScene.add(new THREE.HemisphereLight(0xfff5e0, 0x3b4d2b, 0.9));
-      var dl = new THREE.DirectionalLight(0xffdfad, 0.95); dl.position.set(4, 8, 5); pvScene.add(dl);
-      rebuildPreviewAvatar();
-    } catch (e) {}
+    pvRenderer = new THREE.WebGLRenderer({ canvas: $('previewCanvas'), alpha: true, antialias: true });
+    pvScene = new THREE.Scene(); pvCam = new THREE.PerspectiveCamera(40, 1.2, 0.1, 50);
+    pvCam.position.set(0, 2.8, 8.2); pvCam.lookAt(0, 2.1, 0);
+    pvScene.add(new THREE.HemisphereLight(0xfff5e0, 0x3b4d2b, 0.9));
+    rebuildPreviewAvatar();
   }
-  function rebuildPreviewAvatar() {
-    if (!pvScene) return;
-    if (pvAvatar) pvScene.remove(pvAvatar);
-    pvAvatar = createSoldierMesh(cust, 0xf4c430);
-    pvScene.add(pvAvatar);
-  }
+  function rebuildPreviewAvatar() { if (!pvScene) return; if (pvAvatar) pvScene.remove(pvAvatar); pvAvatar = createSoldierMesh(cust, 0xf4c430); pvScene.add(pvAvatar); }
   function renderPreview() {
-    if (!pvRenderer || !pvScene || !pvCam || $('lobby').style.display === 'none') return;
+    if (!pvRenderer || $('lobby').style.display === 'none') return;
     var r = $('previewCanvas').parentElement.getBoundingClientRect();
-    if (r.width > 10 && r.height > 10) {
-      pvRenderer.setSize(r.width, r.height, false);
-      pvCam.aspect = r.width / r.height; pvCam.updateProjectionMatrix();
-    }
+    if (r.width > 10 && r.height > 10) { pvRenderer.setSize(r.width, r.height, false); pvCam.aspect = r.width / r.height; pvCam.updateProjectionMatrix(); }
     if (pvAvatar) pvAvatar.rotation.y += 0.012;
     pvRenderer.render(pvScene, pvCam);
   }
 
-  var scene, camera, renderer;
-  var houses = [], treeCols = [], vehicles = [], ents = [], groundLoot = [], effects = [];
+  var scene, camera, renderer, vehicles = [], ents = [], groundLoot = [], effects = [];
   var player = null, state = 'menu', kills = 0, nearLootIdx = -1;
   var camMode = 0, camYaw = Math.PI, camPitch = 0.28, camShake = 0;
   var lookPid = null, lookLastX = 0, lookLastY = 0;
   var keys = {}, jv = { x: 0, y: 0 }, firing = false, flyUp = false, flyDown = false;
-  var MATCH_DURATION = 600, matchTime = MATCH_DURATION;
-  var zoneStartR = 360, zoneR = 360, zoneCenterX = 0, zoneCenterZ = 0;
-  var zoneWall = null, zoneTickCd = 0;
-  var airCannonCd = 0, airMissileCd = 0;
+  var MATCH_DURATION = 600, matchTime = MATCH_DURATION, zoneStartR = 9000, zoneR = 9000, zoneCenterX = 0, zoneCenterZ = 0, zoneWall = null;
   var minimapCtx = $('minimap').getContext('2d');
 
   function initRenderer() {
@@ -1617,554 +952,193 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     window.addEventListener('resize', function () {
       if (!renderer || !camera) return;
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
   }
-  function collidesSolid(x, z, r) {
-    for (var i = 0; i < houses.length; i++) {
-      var h = houses[i];
-      if (x + r > h.x - h.hw && x - r < h.x + h.hw && z + r > h.z - h.hd && z - r < h.z + h.hd) return true;
-    }
-    for (var j = 0; j < treeCols.length; j++) {
-      var t = treeCols[j];
-      if (Math.hypot(x - t.x, z - t.z) < t.r + r) return true;
-    }
-    return false;
-  }
-  function spawnLootItem(x, z, type) {
-    var defs = {
-      awm: { label: 'AWM SNIPER', color: 0xf4c430, wIdx: 2 },
-      m416: { label: 'M416 RIFLE', color: 0x38bdf8, wIdx: 1 },
-      ak47: { label: 'AK-47 RIFLE', color: 0xf97316, wIdx: 0 },
-      medkit: { label: 'MEDKIT +50', color: 0x22c55e },
-      ammo: { label: 'AMMO PACK', color: 0xfbbf24 },
-      vest: { label: 'ARMOR VEST', color: 0x60a5fa },
-      frag: { label: 'FRAG GRENADE', color: 0xef4444 }
-    };
-    var d = defs[type] || defs.medkit;
-    var mesh = createLootMesh(type, d.color);
-    mesh.position.set(x, 0, z);
-    scene.add(mesh);
-    groundLoot.push({ x: x, z: z, type: type, label: d.label, color: d.color, wIdx: d.wIdx, mesh: mesh });
-  }
+
   function buildWorld() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(selectedBg.sky);
     scene.fog = new THREE.FogExp2(selectedBg.fog, selectedBg.fogDens);
-    camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.5, 950);
-
+    camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.5, 4500);
     scene.add(new THREE.HemisphereLight(selectedBg.hemiSky, selectedBg.hemiGnd, selectedBg.hemiInt));
     var sun = new THREE.DirectionalLight(selectedBg.sunCol, selectedBg.sunInt);
-    sun.position.set(180, 230, 120); scene.add(sun);
+    sun.position.set(400, 900, 300); scene.add(sun);
 
-    var ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE),
-      new THREE.MeshLambertMaterial({ map: makeGrainTexture(selectedMap.ground, selectedMap.accent) })
-    );
-    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    // Connect 50km Chunked Terrain & BGMI Detail Layer
+    if (window.Terrain50kmSystem) {
+      terrain50 = new window.Terrain50kmSystem(scene, {
+        worldHalf: HALF_WORLD,
+        chunkSize: 500,
+        segments: 16,
+        viewRadius: 3,
+        waterLevel: 0
+      });
+    }
+    if (window.BgmiDetailLayer && terrain50) {
+      bgmiLayer = new window.BgmiDetailLayer(scene, terrain50, { propCount: 4000 });
+    }
 
-    var river = new THREE.Mesh(
-      new THREE.PlaneGeometry(WORLD_SIZE, RIVER_HALF * 2),
-      new THREE.MeshLambertMaterial({ color: selectedMap.water })
-    );
-    river.rotation.x = -Math.PI / 2; river.position.set(0, 0.08, RIVER_Z); scene.add(river);
+    vehicles = []; ents = []; groundLoot = []; effects = [];
+    kills = 0; matchTime = MATCH_DURATION; zoneR = zoneStartR; zoneCenterX = 0; zoneCenterZ = -9500;
 
-    BRIDGE_XS.forEach(function (bx) {
-      var br = new THREE.Mesh(new THREE.BoxGeometry(28, 1.2, RIVER_HALF * 2 + 14), new THREE.MeshLambertMaterial({ color: 0x8b8372 }));
-      br.position.set(bx, 0.4, RIVER_Z); scene.add(br);
-    });
-
-    var roadTex = makeRoadTexture();
-    var roadMat = new THREE.MeshLambertMaterial({ map: roadTex });
-    var r1 = new THREE.Mesh(new THREE.PlaneGeometry(18, WORLD_SIZE - 40), roadMat);
-    r1.rotation.x = -Math.PI / 2; r1.position.set(-55, 0.05, 0); scene.add(r1);
-    var r2 = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_SIZE - 40, 18), roadMat);
-    r2.rotation.x = -Math.PI / 2; r2.rotation.z = Math.PI / 2; r2.position.set(0, 0.05, 92); scene.add(r2);
-
-    houses = []; treeCols = []; vehicles = []; ents = []; groundLoot = []; effects = [];
-    kills = 0; matchTime = MATCH_DURATION; zoneR = zoneStartR; zoneTickCd = 0;
-    zoneCenterX = (Math.random() - 0.5) * 240;
-    zoneCenterZ = (Math.random() - 0.5) * 240;
     zoneWall = new THREE.Mesh(
-      new THREE.CylinderGeometry(1, 1, 120, 48, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
+      new THREE.CylinderGeometry(1, 1, 400, 48, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false })
     );
-    zoneWall.position.set(zoneCenterX, 60, zoneCenterZ);
+    zoneWall.position.set(zoneCenterX, 180, zoneCenterZ);
     zoneWall.scale.set(zoneR, 1, zoneR);
     scene.add(zoneWall);
 
-    function addSolid(x, z, w, h, d, col) {
-      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: col }));
-      m.position.set(x, h / 2, z); scene.add(m);
-      houses.push({ x: x, z: z, hw: w / 2, hd: d / 2 });
-    }
-    function addEnterableHouse(x, z, col) {
-      var wallMat = new THREE.MeshLambertMaterial({ color: col });
-      var floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), new THREE.MeshLambertMaterial({ color: 0x7a5c3e }));
-      floor.rotation.x = -Math.PI / 2; floor.position.set(x, 0.06, z); scene.add(floor);
-      var back = new THREE.Mesh(new THREE.BoxGeometry(14, 7, 1), wallMat); back.position.set(x, 3.5, z - 6); scene.add(back);
-      var left = new THREE.Mesh(new THREE.BoxGeometry(1, 7, 12), wallMat); left.position.set(x - 7, 3.5, z); scene.add(left);
-      var right = new THREE.Mesh(new THREE.BoxGeometry(1, 7, 12), wallMat); right.position.set(x + 7, 3.5, z); scene.add(right);
-      var roof = new THREE.Mesh(new THREE.BoxGeometry(15, 0.8, 13), new THREE.MeshLambertMaterial({ color: 0x6b4c35 }));
-      roof.position.set(x, 7.2, z); scene.add(roof);
-      houses.push({ x: x, z: z - 6, hw: 7, hd: 0.6 });
-      houses.push({ x: x - 7, z: z, hw: 0.6, hd: 6 });
-      houses.push({ x: x + 7, z: z, hw: 0.6, hd: 6 });
-    }
-
-    addSolid(150, 72, 42, 16, 30, 0xd4a373);
-    [-12, 0, 12].forEach(function (dx) {
-      var dome = new THREE.Mesh(new THREE.SphereGeometry(5.5, 12, 10), new THREE.MeshLambertMaterial({ color: 0xb87d4b }));
-      dome.position.set(150 + dx, 18, 72); scene.add(dome);
-    });
-    addSolid(-170, -155, 12, 46, 12, 0xb91c1c);
-    addSolid(185, 200, 12, 32, 12, 0x9ca3af);
-    addSolid(-135, 120, 20, 8, 14, 0xf59e0b);
-    addSolid(25, 160, 26, 7, 16, 0x2563eb);
-    addSolid(175, -145, 34, 14, 24, 0x8b8378);
-
-    [[-30, 10], [28, 15], [75, 40], [-90, 50], [10, 120], [-25, -95]].forEach(function (p, idx) {
-      addEnterableHouse(p[0], p[1], idx % 2 ? 0xc8b28e : 0xa68966);
-    });
-
-    for (var t = 0; t < 80; t++) {
-      var tx = (Math.random() - 0.5) * 640, tz = (Math.random() - 0.5) * 640;
-      if (Math.abs(tz - RIVER_Z) < 30 || Math.hypot(tx, tz - 35) < 28) continue;
-      var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 6, 6), new THREE.MeshLambertMaterial({ color: 0x5c3d24 }));
-      trunk.position.set(tx, 3, tz); scene.add(trunk);
-      var crown = new THREE.Mesh(new THREE.ConeGeometry(4.6, 10.5, 7), new THREE.MeshLambertMaterial({ color: selectedMap.accent }));
-      crown.position.set(tx, 10, tz); scene.add(crown);
-      treeCols.push({ x: tx, z: tz, r: 2.2 });
-    }
-
-    var lootTypes = ['m416', 'ak47', 'awm', 'medkit', 'ammo', 'vest', 'frag'];
-    [[-8, 30], [7, 29], [0, 22], [-28, 12], [26, 14], [12, 42]].forEach(function (lp, i) {
-      spawnLootItem(lp[0], lp[1], lootTypes[i % lootTypes.length]);
-    });
-    for (var li = 0; li < 24; li++) {
-      var lx = (Math.random() - 0.5) * 420, lz = (Math.random() - 0.5) * 420;
-      if (!isWater(lx, lz) && !collidesSolid(lx, lz, 2)) {
-        spawnLootItem(lx, lz, lootTypes[li % lootTypes.length]);
-      }
-    }
-
+    // Spawn vehicles including Boat near North Bridge so bridge clearance can be tested right away
     var vList = [
-      ['jeep', 12, 36], ['jet', -24, 50], ['heli', 28, 48],
-      ['truck', -46, 86], ['sedan', 46, 94], ['bike', -12, 62],
-      ['boat', 0, RIVER_Z], ['boat', 110, RIVER_Z]
+      ['boat', -350, -9500],
+      ['jeep', -120, -9500],
+      ['heli', -60, -9420],
+      ['jet', 40, -9400],
+      ['truck', 180, -9500]
     ];
     vList.forEach(function (vd) {
       var mesh = createVehicleMesh(vd[0]);
-      var vy = vd[0] === 'jet' ? 8 : 0;
+      var vy = vd[0] === 'boat' ? 0 : Math.max(0, getTerrainY(vd[1], vd[2]));
       mesh.position.set(vd[1], vy, vd[2]); scene.add(mesh);
       vehicles.push({
-        type: vd[0], x: vd[1], y: vy, z: vd[2], rot: 0, speed: 0, mesh: mesh,
+        type: vd[0], x: vd[1], y: vy, z: vd[2], rot: Math.PI / 2, speed: 0, mesh: mesh,
         isAir: vd[0] === 'heli' || vd[0] === 'jet',
         isBoat: vd[0] === 'boat',
-        radius: vd[0] === 'bike' ? 1.8 : 3.2
+        radius: 3.5
       });
     });
 
-    var teams = selectedMode.id === 'custom' ? Math.max(2, parseInt($('custTeams').value, 10) || 5) : selectedMode.teams;
-    var size = selectedMode.id === 'custom' ? Math.max(1, parseInt($('custSize').value, 10) || 10) : selectedMode.size;
-    var total = Math.min(50, teams * size);
+    var total = 25;
     for (var p = 0; p < total; p++) {
       var isPl = p === 0;
-      var teamId = p % teams;
-      var teamCol = isPl || teamId === 0 ? 0x22c55e : 0xef4444;
-      var px = isPl ? 0 : (Math.random() - 0.5) * 460;
-      var pz = isPl ? 35 : (Math.random() - 0.5) * 460;
-      if (!isPl && isWater(px, pz)) pz = 64;
-      var avatar = createSoldierMesh(isPl ? cust : { u: p % 4, h: p % 4, hr: p % 3, a: p % 2, sk: p % 4 }, teamCol);
-      avatar.position.set(px, 0, pz); scene.add(avatar);
-      var ent = {
-        x: px, y: 0, z: pz, rot: Math.PI, hp: 100, armor: 0, alive: true, bot: !isPl, team: teamId,
-        mesh: avatar, cd: 0.4 + Math.random() * 0.8, w: 0, rl: 0, v: null,
-        ammo: WEAPONS.map(function (w) { return w.mag; })
-      };
+      var px = isPl ? -365 : (Math.random() - 0.5) * 6000;
+      var pz = isPl ? -9500 : -9500 + (Math.random() - 0.5) * 6000;
+      var py = isPl ? 0 : Math.max(0, getTerrainY(px, pz));
+      var avatar = createSoldierMesh(isPl ? cust : { u: p % 4, h: p % 4, hr: p % 3, a: p % 2, sk: p % 4 }, isPl ? 0x22c55e : 0xef4444);
+      avatar.position.set(px, py, pz); scene.add(avatar);
+      var ent = { x: px, y: py, z: pz, rot: Math.PI / 2, hp: 100, armor: 0, alive: true, bot: !isPl, team: isPl ? 0 : 1, mesh: avatar, cd: 1, w: 0, rl: 0, v: null, ammo: WEAPONS.map(function (w) { return w.mag; }) };
       ents.push(ent);
       if (isPl) player = ent;
     }
+    if (terrain50) terrain50.update(player);
     renderWeaponBar();
   }
 
   function addKillFeed(txt) {
-    var kf = $('killFeed'), d = document.createElement('div');
-    d.className = 'kf-item'; d.textContent = txt; kf.appendChild(d);
+    var kf = $('killFeed'), d = document.createElement('div'); d.className = 'kf-item'; d.textContent = txt; kf.appendChild(d);
     if (kf.children.length > 4) kf.removeChild(kf.firstChild);
-    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 4000);
-  }
-  function spawnExplosion(x, y, z, dmgAmount, radius) {
-    sndBoom(); camShake = Math.max(camShake, 0.48);
-    var sph = new THREE.Mesh(
-      new THREE.SphereGeometry(radius * 0.55, 12, 10),
-      new THREE.MeshBasicMaterial({ color: 0xff8800, transparent: true, opacity: 0.85 })
-    );
-    sph.position.set(x, y + 1, z); scene.add(sph); effects.push({ mesh: sph, life: 0.45 });
-    ents.forEach(function (e) {
-      if (!e.alive) return;
-      var d = Math.hypot(e.x - x, e.z - z);
-      if (d < radius && e.team !== player.team) damageEnt(e, dmgAmount * (1 - d / radius), player);
-    });
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3500);
   }
   function damageEnt(e, amt, by) {
-    if (!e.alive) return;
-    if (e.armor > 0) {
-      var abs = Math.min(e.armor, amt * 0.5);
-      e.armor -= abs; amt -= abs;
-    }
-    e.hp -= amt;
-    if (e.hp <= 0) {
-      e.hp = 0; e.alive = false; scene.remove(e.mesh);
-      if (by === player && e !== player) { kills++; addKillFeed('You eliminated Enemy (' + kills + ')'); }
-      if (e !== player) {
-        var dropList = ['medkit', 'ammo', 'vest', 'awm', 'm416'];
-        spawnLootItem(e.x, e.z, dropList[Math.floor(Math.random() * dropList.length)]);
-      }
-      checkEndState();
-    }
-  }
-  function checkEndState() {
-    if (state !== 'play') return;
-    var enemiesAlive = ents.filter(function (e) { return e.alive && e.team !== player.team; }).length;
-    if (!player.alive) endMatch(false);
-    else if (enemiesAlive === 0) endMatch(true);
-    else if (matchTime <= 0) {
-      var best = player;
-      ents.forEach(function (e) { if (e.alive && e.hp > best.hp) best = e; });
-      endMatch(best.team === player.team);
-    }
-  }
-  function endMatch(won) {
-    state = 'end'; firing = false; updateEngineSound(null);
-    $('voiceBanner').style.display = 'none';
-    $('hud').classList.remove('show'); $('endScreen').classList.add('show');
-    $('thaliWrap').style.display = won ? 'block' : 'none';
-    $('endTitle').textContent = won ? 'WINNER WINNER DAL BAATI CHURMA DINNER!' : 'MATCH OVER / समाप्त';
-    $('endStats').textContent = 'Kills: ' + kills + ' | Map: ' + selectedMap.name;
-    currentUser.matches++; currentUser.kills += kills;
-    if (won) { currentUser.wins++; currentUser.coins = (currentUser.coins || 0) + 50; sndCheer(); launchConfetti(); }
-    saveAccount();
-  }
-  function launchConfetti() {
-    var cv = $('confetti'), c = cv.getContext('2d');
-    cv.width = window.innerWidth; cv.height = window.innerHeight;
-    var pcs = [];
-    for (var i = 0; i < 85; i++) {
-      pcs.push({ x: Math.random() * cv.width, y: -20 - Math.random() * 200, vy: 2 + Math.random() * 4, col: ['#f4c430', '#22c55e', '#ef4444', '#38bdf8'][i % 4] });
-    }
-    var n = 0;
-    function step() {
-      c.clearRect(0, 0, cv.width, cv.height);
-      pcs.forEach(function (p) { p.y += p.vy; c.fillStyle = p.col; c.fillRect(p.x, p.y, 7, 10); });
-      if (++n < 150) requestAnimationFrame(step); else c.clearRect(0, 0, cv.width, cv.height);
-    }
-    step();
-  }
-
-  function findLockTarget() {
-    if (!player) return null;
-    var best = null, bd = 210;
-    for (var i = 0; i < ents.length; i++) {
-      var e = ents[i];
-      if (!e.alive || e === player || e.team === player.team) continue;
-      var d = Math.hypot(e.x - player.x, e.z - player.z);
-      if (d < bd) { bd = d; best = e; }
-    }
-    return best;
+    if (!e.alive) return; e.hp -= amt;
+    if (e.hp <= 0) { e.hp = 0; e.alive = false; scene.remove(e.mesh); if (by === player) { kills++; addKillFeed('Eliminated (' + kills + ')'); } }
   }
   function fireWeapon() {
-    if (!player || !player.alive) return;
-    if (player.v && player.v.isAir) {
-      if (airCannonCd > 0) return;
-      airCannonCd = 0.11; sndWeapon(1);
-      var tgtA = findLockTarget();
-      if (tgtA && Math.hypot(tgtA.x - player.x, tgtA.z - player.z) < 230) damageEnt(tgtA, 18, player);
-      return;
-    }
-    if (player.v || player.rl > 0 || player.cd > 0) return;
+    if (!player || !player.alive || player.v) return;
     var W = WEAPONS[player.w];
-    if (player.ammo[player.w] <= 0) { triggerReload(); return; }
-    player.ammo[player.w]--; player.cd = W.cd; sndWeapon(player.w); renderWeaponBar();
-    var tgt = findLockTarget();
-    if (W.explosive) {
-      var ex = tgt ? tgt.x : player.x + Math.sin(player.rot) * 42;
-      var ez = tgt ? tgt.z : player.z + Math.cos(player.rot) * 42;
-      spawnExplosion(ex, 0, ez, W.dmg, 24); return;
-    }
-    if (W.smoke) {
-      var sm = new THREE.Mesh(new THREE.SphereGeometry(8, 12, 10), new THREE.MeshBasicMaterial({ color: 0xe5e7eb, transparent: true, opacity: 0.65 }));
-      sm.position.set(player.x + Math.sin(player.rot) * 18, 4, player.z + Math.cos(player.rot) * 18);
-      scene.add(sm); effects.push({ mesh: sm, life: 5.5 }); return;
-    }
-    if (tgt && Math.hypot(tgt.x - player.x, tgt.z - player.z) <= W.range) {
-      player.rot = Math.atan2(tgt.x - player.x, tgt.z - player.z);
-      damageEnt(tgt, W.dmg, player);
-    }
+    if (player.ammo[player.w] <= 0) return;
+    player.ammo[player.w]--; sndWeapon(player.w); renderWeaponBar();
+    var tgt = ents.find(function (e) { return e.alive && e !== player && Math.hypot(e.x - player.x, e.z - player.z) < W.range; });
+    if (tgt) damageEnt(tgt, W.dmg, player);
   }
-  function fireMissile() {
-    if (!player || !player.v || !player.v.isAir || airMissileCd > 0) return;
-    airMissileCd = 1.4; sndWeapon(4);
-    var tgt = findLockTarget();
-    var tx = tgt ? tgt.x : player.x + Math.sin(player.rot) * 70;
-    var tz = tgt ? tgt.z : player.z + Math.cos(player.rot) * 70;
-    spawnExplosion(tx, 0, tz, 110, 28);
-  }
-  function triggerReload() {
-    if (!player || player.v || player.rl > 0) return;
-    player.rl = 1.1; sndReload(); renderWeaponBar();
-  }
-  window.pickupNearbyLoot = function () {
-    if (nearLootIdx < 0 || !groundLoot[nearLootIdx] || !player) return;
-    var it = groundLoot[nearLootIdx];
-    if (it.type === 'medkit') player.hp = Math.min(100, player.hp + 50);
-    else if (it.type === 'vest') player.armor = 100;
-    else if (it.type === 'ammo') player.ammo = WEAPONS.map(function (w) { return w.mag; });
-    else if (typeof it.wIdx === 'number') { player.w = it.wIdx; player.ammo[it.wIdx] = WEAPONS[it.wIdx].mag; }
-    scene.remove(it.mesh);
-    groundLoot.splice(nearLootIdx, 1);
-    nearLootIdx = -1;
-    sndPickup();
-    renderWeaponBar();
-    addKillFeed('Picked up ' + it.label);
-  };
+  function fireMissile() { sndBoom(); }
+  function triggerReload() { if (!player) return; player.ammo[player.w] = WEAPONS[player.w].mag; sndReload(); renderWeaponBar(); }
+  window.pickupNearbyLoot = function () { sndPickup(); };
   function toggleVehicle() {
-    if (!player || !player.alive) return;
-    if (player.v) {
-      player.x = player.v.x + 4.5; player.z = player.v.z;
-      player.v.speed = 0; player.v = null; player.mesh.visible = true;
-      updateEngineSound(null);
-      $('mslBtn').style.display = 'none'; $('upBtn').style.display = 'none';
-      $('dnBtn').style.display = 'none'; $('hornBtn').style.display = 'none';
-      return;
-    }
-    var best = null, bd = 14;
-    vehicles.forEach(function (v) {
-      var d = Math.hypot(v.x - player.x, v.z - player.z);
-      if (d < bd) { bd = d; best = v; }
-    });
-    if (best) {
-      player.v = best; player.mesh.visible = false;
-      $('mslBtn').style.display = best.isAir ? 'flex' : 'none';
-      $('upBtn').style.display = best.isAir ? 'flex' : 'none';
-      $('dnBtn').style.display = best.isAir ? 'flex' : 'none';
-      $('hornBtn').style.display = best.isAir ? 'none' : 'flex';
-    }
+    if (!player) return;
+    if (player.v) { player.v.speed = 0; player.v = null; player.mesh.visible = true; return; }
+    var best = vehicles.find(function (v) { return Math.hypot(v.x - player.x, v.z - player.z) < 28; });
+    if (best) { player.v = best; player.mesh.visible = false; $('hornBtn').style.display = best.isBoat ? 'flex' : 'none'; }
   }
   window.cycleCam = function () { camMode = (camMode + 1) % 3; };
-  window.returnToLobby = function () {
-    state = 'menu'; updateEngineSound(null);
-    $('voiceBanner').style.display = 'none';
-    $('endScreen').classList.remove('show'); $('hud').classList.remove('show');
-    $('lobby').style.display = 'flex';
-  };
+  window.returnToLobby = function () { state = 'menu'; $('endScreen').classList.remove('show'); $('hud').classList.remove('show'); $('lobby').style.display = 'flex'; };
   window.startMatch = function () {
     au(); if (!hasThree) return; if (!renderer) initRenderer();
     buildWorld(); state = 'play';
     $('lobby').style.display = 'none'; $('endScreen').classList.remove('show'); $('hud').classList.add('show');
-    setMicUI(micActive, micActive ? 15 : 0);
-    speakWelcome(); startBgm();
   };
 
   function update(dt) {
     if (state !== 'play' || !player) return;
-    if (player.cd > 0) player.cd -= dt;
-    if (airCannonCd > 0) airCannonCd -= dt;
-    if (airMissileCd > 0) airMissileCd -= dt;
-    if (player.rl > 0) {
-      player.rl -= dt;
-      if (player.rl <= 0) { player.rl = 0; player.ammo[player.w] = WEAPONS[player.w].mag; renderWeaponBar(); }
-    }
-
     matchTime = Math.max(0, matchTime - dt);
-    var progress = 1 - (matchTime / MATCH_DURATION);
-    var phase = Math.min(5, 1 + Math.floor(progress * 5));
-    zoneR = Math.max(0, zoneStartR * (1 - progress));
-    if (zoneWall) {
-      zoneWall.scale.set(Math.max(0.5, zoneR), 1, Math.max(0.5, zoneR));
-      zoneWall.material.color.setHex(phase >= 4 ? 0xef4444 : 0x3b82f6);
-    }
 
     var ix = jv.x, iy = jv.y;
     if (keys.a || keys.ArrowLeft) ix -= 1;
     if (keys.d || keys.ArrowRight) ix += 1;
     if (keys.w || keys.ArrowUp) iy -= 1;
     if (keys.s || keys.ArrowDown) iy += 1;
-    var im = Math.hypot(ix, iy);
-    if (im > 1) { ix /= im; iy /= im; }
+    var im = Math.hypot(ix, iy); if (im > 1) { ix /= im; iy /= im; }
 
     vehicles.forEach(function (v) {
-      if (v.mesh.userData.rotor) {
-        var rSpd = (player.v === v) ? 18 : 2;
-        v.mesh.userData.rotor.rotation.y += dt * rSpd;
-        v.mesh.userData.rotor2.rotation.y += dt * rSpd;
-      }
+      if (v.mesh.userData.rotor) { v.mesh.userData.rotor.rotation.y += dt * 12; v.mesh.userData.rotor2.rotation.y += dt * 12; }
     });
 
     if (player.v) {
       var v = player.v;
-      var maxS = v.type === 'jet' ? 88 : v.type === 'heli' ? 54 : v.type === 'bike' ? 52 : v.type === 'boat' ? 40 : 44;
-      if (-iy > 0.08) v.speed = Math.min(maxS, v.speed + dt * 50 * (-iy));
-      else if (-iy < -0.08) v.speed = Math.max(-18, v.speed + dt * 42 * (-iy));
-      else v.speed *= Math.pow(0.28, dt);
-      if (Math.abs(ix) > 0.08) v.rot -= ix * dt * 2.2 * (v.speed < -1 ? -1 : 1);
-      if (v.isAir) {
-        if (flyUp || keys.e) v.y = Math.min(115, v.y + dt * 32);
-        if (flyDown || keys.c) v.y = Math.max(0, v.y - dt * 28);
-      }
+      var maxS = v.isBoat ? 42 : v.isAir ? 95 : 55;
+      if (-iy > 0.08) v.speed = Math.min(maxS, v.speed + dt * 55 * (-iy));
+      else if (-iy < -0.08) v.speed = Math.max(-20, v.speed + dt * 45 * (-iy));
+      else v.speed *= Math.pow(0.3, dt);
+      if (Math.abs(ix) > 0.08) v.rot -= ix * dt * 1.8;
+
       var nx = v.x + Math.sin(v.rot) * v.speed * dt;
       var nz = v.z + Math.cos(v.rot) * v.speed * dt;
-      var blocked = false;
-      if (Math.abs(nx) < HALF_WORLD - 6 && (v.isBoat ? isWater(nx, v.z) : v.isAir ? (v.y >= 14 || !collidesSolid(nx, v.z, v.radius)) : (!isWater(nx, v.z) && !collidesSolid(nx, v.z, v.radius)))) v.x = nx;
-      else blocked = true;
-      if (Math.abs(nz) < HALF_WORLD - 6 && (v.isBoat ? isWater(v.x, nz) : v.isAir ? (v.y >= 14 || !collidesSolid(v.x, nz, v.radius)) : (!isWater(v.x, nz) && !collidesSolid(v.x, nz, v.radius)))) v.z = nz;
-      else blocked = true;
-      if (blocked && !v.isAir && Math.abs(v.speed) > 10) { sndCrash(); camShake = 0.22; v.speed *= 0.2; }
+
+      // Boat bridge clearance check (pillars + deck height)
+      if (v.isBoat && terrain50 && typeof terrain50.checkBoatBridgeClearance === 'function') {
+        var clr = terrain50.checkBoatBridgeClearance({ x: nx, y: 0, z: nz }, 5.5, 4.5);
+        if (!clr.allowed) {
+          v.speed *= -0.25;
+          nx = v.x; nz = v.z;
+          addKillFeed('Bridge Clearance: ' + clr.reason);
+        }
+      }
+
+      v.x = THREE.MathUtils.clamp(nx, -HALF_WORLD + 50, HALF_WORLD - 50);
+      v.z = THREE.MathUtils.clamp(nz, -HALF_WORLD + 50, HALF_WORLD - 50);
+      v.y = v.isBoat ? (terrain50 ? (terrain50.waterLevel ?? 0) : 0) : (v.isAir ? Math.max(25, v.y) : getTerrainY(v.x, v.z));
       v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
       player.x = v.x; player.y = v.y; player.z = v.z; player.rot = v.rot;
-      updateEngineSound(v);
-      if (lookPid === null) camYaw += Math.atan2(Math.sin(v.rot - camYaw), Math.cos(v.rot - camYaw)) * Math.min(1, dt * 4.5);
     } else if (player.alive) {
-      updateEngineSound(null);
       if (im > 0.08) {
-        var inW = isWater(player.x, player.z);
-        var spd = inW ? 14 : 26;
+        var spd = isWater(player.x, player.z) ? 18 : 34;
         var fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -fz, rz = fx;
-        var mx = (rx * ix + fx * (-iy)) * spd * dt, mz = (rz * ix + fz * (-iy)) * spd * dt;
-        if (!collidesSolid(player.x + mx, player.z, 1.1) && Math.abs(player.x + mx) < HALF_WORLD - 4) player.x += mx;
-        if (!collidesSolid(player.x, player.z + mz, 1.1) && Math.abs(player.z + mz) < HALF_WORLD - 4) player.z += mz;
-        var tr = Math.atan2(mx, mz);
-        player.rot += Math.atan2(Math.sin(tr - player.rot), Math.cos(tr - player.rot)) * Math.min(1, dt * 12);
-        var tw = performance.now() / 110;
-        player.mesh.userData.legL.rotation.x = Math.sin(tw) * 0.5;
-        player.mesh.userData.legR.rotation.x = -Math.sin(tw) * 0.5;
-        footTimer -= dt;
-        if (footTimer <= 0) { sndFootstep(inW); footTimer = inW ? 0.42 : 0.30; }
+        player.x = THREE.MathUtils.clamp(player.x + (rx * ix + fx * (-iy)) * spd * dt, -HALF_WORLD + 50, HALF_WORLD - 50);
+        player.z = THREE.MathUtils.clamp(player.z + (rz * ix + fz * (-iy)) * spd * dt, -HALF_WORLD + 50, HALF_WORLD - 50);
+        player.rot = Math.atan2(rx * ix + fx * (-iy), rz * ix + fz * (-iy));
       }
-      player.y = isWater(player.x, player.z) ? -0.9 : 0;
-      player.mesh.position.set(player.x, player.y, player.z);
-      player.mesh.rotation.y = player.rot;
+      player.y = getTerrainY(player.x, player.z);
+      player.mesh.position.set(player.x, player.y, player.z); player.mesh.rotation.y = player.rot;
     }
 
     if (firing || keys[' ']) fireWeapon();
 
-    ents.forEach(function (b) {
-      if (!b.bot || !b.alive) return;
-      b.cd -= dt;
-      var target = null, bd = 140;
-      for (var i = 0; i < ents.length; i++) {
-        var o = ents[i];
-        if (!o.alive || o.team === b.team) continue;
-        var d = Math.hypot(o.x - b.x, o.z - b.z);
-        if (d < bd) { bd = d; target = o; }
-      }
-      if (target) {
-        b.rot = Math.atan2(target.x - b.x, target.z - b.z);
-        b.mesh.rotation.y = b.rot;
-        if (bd > 45) {
-          var bx = b.x + Math.sin(b.rot) * 11 * dt, bz = b.z + Math.cos(b.rot) * 11 * dt;
-          if (!collidesSolid(bx, b.z, 1.1)) b.x = bx;
-          if (!collidesSolid(b.x, bz, 1.1)) b.z = bz;
-          b.mesh.position.set(b.x, isWater(b.x, b.z) ? -0.8 : 0, b.z);
-        }
-        if (b.cd <= 0 && bd < 105) {
-          b.cd = 1.0 + Math.random() * 0.8;
-          if (Math.random() < 0.35) damageEnt(target, 6, b);
-        }
-      }
-    });
+    // Update 50km chunks around player
+    if (terrain50) terrain50.update(player);
 
-    for (var ei = effects.length - 1; ei >= 0; ei--) {
-      effects[ei].life -= dt;
-      if (effects[ei].life <= 0) { scene.remove(effects[ei].mesh); effects.splice(ei, 1); }
-    }
+    var dist = player.v ? (player.v.isBoat ? 22 : 34) : 14;
+    camera.position.set(player.x - Math.sin(camYaw) * dist, player.y + 9, player.z - Math.cos(camYaw) * dist);
+    camera.lookAt(player.x + Math.sin(camYaw) * 18, player.y + 3, player.z + Math.cos(camYaw) * 18);
 
-    var outDmgRate = 3 + phase * 3.5;
-    ents.forEach(function (e) {
-      if (!e.alive) return;
-      if (Math.hypot(e.x - zoneCenterX, e.z - zoneCenterZ) > zoneR) damageEnt(e, outDmgRate * dt, null);
-    });
-    var playerOut = player.alive && Math.hypot(player.x - zoneCenterX, player.z - zoneCenterZ) > zoneR;
-    $('zoneWarn').style.display = playerOut ? 'block' : 'none';
-    $('zoneVignette').style.display = playerOut ? 'block' : 'none';
-    if (playerOut) {
-      zoneTickCd -= dt;
-      if (zoneTickCd <= 0) { zoneTickCd = 0.65; tone(220, 0.08, 'square', 0.07, 140); }
-    }
-    if (matchTime <= 0) checkEndState();
-
-    var dist = player.v ? (player.v.isAir ? 26 : 16) : camMode === 1 ? 0.5 : camMode === 2 ? 19 : 11;
-    var hOff = player.v ? (player.v.isAir ? 10 : 6.5) : camMode === 1 ? 3.5 : 5.2;
-    var sx = camShake > 0 ? (Math.random() - 0.5) * camShake * 4 : 0;
-    camShake = Math.max(0, camShake - dt * 1.5);
-    camera.position.set(
-      player.x - Math.sin(camYaw) * dist + sx,
-      Math.max(2, player.y + hOff + Math.sin(camPitch) * dist * 0.45),
-      player.z - Math.cos(camYaw) * dist
-    );
-    camera.lookAt(player.x + Math.sin(camYaw) * 14, player.y + 3.0, player.z + Math.cos(camYaw) * 14);
-
-    var lblWrap = $('lootLabels'); lblWrap.innerHTML = '';
-    nearLootIdx = -1;
-    var bestLd = 7.5;
-    for (var gi = 0; gi < groundLoot.length; gi++) {
-      var gl = groundLoot[gi];
-      gl.mesh.userData.item.rotation.y += dt * 1.8;
-      var dl = Math.hypot(gl.x - player.x, gl.z - player.z);
-      if (dl < bestLd && !player.v) { bestLd = dl; nearLootIdx = gi; }
-      if (dl < 48) {
-        var pv = new THREE.Vector3(gl.x, 2.3, gl.z).project(camera);
-        if (pv.z < 1) {
-          var div = document.createElement('div');
-          div.className = 'loot-lbl';
-          div.style.borderColor = '#' + gl.color.toString(16).padStart(6, '0');
-          div.style.left = ((pv.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-          div.style.top = ((-pv.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-          div.textContent = gl.label;
-          lblWrap.appendChild(div);
-        }
-      }
-    }
-    if (nearLootIdx >= 0) {
-      $('pickBtn').style.display = 'block';
-      $('pickBtn').textContent = 'PICK ' + groundLoot[nearLootIdx].label;
-    } else $('pickBtn').style.display = 'none';
-
-    var lt = findLockTarget(), lb = $('lockBox');
-    if (lt) {
-      var v3 = new THREE.Vector3(lt.x, lt.y + 2.8, lt.z).project(camera);
-      if (v3.z < 1) {
-        lb.style.display = 'block';
-        lb.style.left = ((v3.x * 0.5 + 0.5) * window.innerWidth) + 'px';
-        lb.style.top = ((-v3.y * 0.5 + 0.5) * window.innerHeight) + 'px';
-      } else lb.style.display = 'none';
-    } else lb.style.display = 'none';
-
-    $('hpFill').style.width = Math.max(0, player.hp) + '%';
-    $('arFill').style.width = Math.max(0, player.armor) + '%';
+    $('hpFill').style.width = player.hp + '%';
+    $('arFill').style.width = player.armor + '%';
     $('alTxt').textContent = ents.filter(function (e) { return e.alive; }).length;
     $('klTxt').textContent = kills;
     var mm = Math.floor(matchTime / 60), ss = Math.floor(matchTime % 60);
-    var tStr = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
-    $('zonePill').textContent = tStr + ' • Phase ' + phase + ' • Zone: ' + Math.round(zoneR) + 'm';
-    var nearVeh = vehicles.some(function (v) { return Math.hypot(v.x - player.x, v.z - player.z) < 14; });
+    $('zonePill').textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss + ' • 50×50 KM';
+    var nearVeh = vehicles.some(function (v) { return Math.hypot(v.x - player.x, v.z - player.z) < 35; });
     $('vehBtn').style.display = (player.v || nearVeh) ? 'flex' : 'none';
     $('vehBtn').textContent = player.v ? 'EXIT' : 'DRIVE';
 
+    // Minimap (50km scale)
     var mc = minimapCtx;
     mc.fillStyle = '#143d59'; mc.fillRect(0, 0, 96, 96);
     var ms = 96 / WORLD_SIZE;
     mc.fillStyle = '#2d5a34'; mc.fillRect(4, 4, 88, 88);
-    mc.strokeStyle = phase >= 4 ? '#ef4444' : '#60a5fa'; mc.lineWidth = 1.6;
-    mc.beginPath(); mc.arc(48 + zoneCenterX * ms, 48 + zoneCenterZ * ms, Math.max(1, zoneR * ms), 0, Math.PI * 2); mc.stroke();
-    mc.fillStyle = '#ffffff'; mc.fillRect(48 + zoneCenterX * ms - 1.5, 48 + zoneCenterZ * ms - 1.5, 3, 3);
-    ents.forEach(function (e) {
-      if (!e.alive) return;
-      mc.fillStyle = e === player ? '#f4c430' : e.team === player.team ? '#22c55e' : '#ef4444';
-      mc.fillRect(48 + e.x * ms - 1.5, 48 + e.z * ms - 1.5, 3, 3);
-    });
+    mc.fillStyle = '#f4c430'; mc.fillRect(48 + player.x * ms - 2, 48 + player.z * ms - 2, 4, 4);
   }
 
   var last = 0;
@@ -2176,45 +1150,17 @@
   }
 
   var jb = $('js'), kn = $('kn'), jid = null;
-  function moveJoy(e) {
-    var r = jb.getBoundingClientRect();
-    var x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-    var y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-    var m = Math.hypot(x, y);
-    if (m < 0.08) { jv.x = 0; jv.y = 0; kn.style.transform = ''; return; }
-    if (m > 1) { x /= m; y /= m; }
-    jv.x = x; jv.y = y; kn.style.transform = 'translate(' + (x * 36) + 'px,' + (y * 36) + 'px)';
-  }
-  function resetJoy(e) {
-    if (e && jid !== null && e.pointerId !== jid) return;
-    jid = null; jv.x = 0; jv.y = 0; kn.style.transform = '';
-  }
-  jb.addEventListener('pointerdown', function (e) {
-    e.preventDefault(); e.stopPropagation(); au();
-    if (jid !== null) return; jid = e.pointerId;
-    try { jb.setPointerCapture(jid); } catch (err) {} moveJoy(e);
-  });
-  jb.addEventListener('pointermove', function (e) { if (e.pointerId === jid) { e.preventDefault(); moveJoy(e); } });
-  jb.addEventListener('pointerup', resetJoy);
-  jb.addEventListener('pointercancel', resetJoy);
+  function moveJoy(e) { var r = jb.getBoundingClientRect(), x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2), m = Math.hypot(x, y); if (m < 0.08) { jv.x = 0; jv.y = 0; kn.style.transform = ''; return; } if (m > 1) { x /= m; y /= m; } jv.x = x; jv.y = y; kn.style.transform = 'translate(' + (x * 36) + 'px,' + (y * 36) + 'px)'; }
+  function resetJoy() { jid = null; jv.x = 0; jv.y = 0; kn.style.transform = ''; }
+  jb.addEventListener('pointerdown', function (e) { e.preventDefault(); au(); if (jid !== null) return; jid = e.pointerId; try { jb.setPointerCapture(jid); } catch (err) {} moveJoy(e); });
+  jb.addEventListener('pointermove', function (e) { if (e.pointerId === jid) moveJoy(e); });
+  jb.addEventListener('pointerup', resetJoy); jb.addEventListener('pointercancel', resetJoy);
 
   var gc = $('gameCanvas');
-  gc.addEventListener('pointerdown', function (e) {
-    if (state !== 'play' || lookPid !== null) return;
-    if (e.clientX > window.innerWidth * 0.42) {
-      e.preventDefault(); lookPid = e.pointerId; lookLastX = e.clientX; lookLastY = e.clientY;
-      try { gc.setPointerCapture(lookPid); } catch (err) {}
-    }
-  });
-  gc.addEventListener('pointermove', function (e) {
-    if (e.pointerId !== lookPid) return; e.preventDefault();
-    camYaw -= (e.clientX - lookLastX) * 0.0065;
-    camPitch = Math.max(0.06, Math.min(0.85, camPitch + (e.clientY - lookLastY) * 0.004));
-    lookLastX = e.clientX; lookLastY = e.clientY;
-  });
+  gc.addEventListener('pointerdown', function (e) { if (state !== 'play' || lookPid !== null) return; if (e.clientX > window.innerWidth * 0.42) { lookPid = e.pointerId; lookLastX = e.clientX; lookLastY = e.clientY; try { gc.setPointerCapture(lookPid); } catch (err) {} } });
+  gc.addEventListener('pointermove', function (e) { if (e.pointerId !== lookPid) return; camYaw -= (e.clientX - lookLastX) * 0.0065; lookLastX = e.clientX; lookLastY = e.clientY; });
   function endLook(e) { if (e.pointerId === lookPid) lookPid = null; }
-  gc.addEventListener('pointerup', endLook);
-  gc.addEventListener('pointercancel', endLook);
+  gc.addEventListener('pointerup', endLook); gc.addEventListener('pointercancel', endLook);
 
   $('fireBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); au(); firing = true; });
   ['pointerup', 'pointercancel'].forEach(function (ev) { $('fireBtn').addEventListener(ev, function () { firing = false; }); });
@@ -2222,37 +1168,19 @@
   $('relBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); triggerReload(); });
   $('vehBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); toggleVehicle(); });
   $('hornBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); au(); sndHorn(); });
-  $('upBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); flyUp = true; });
-  ['pointerup', 'pointercancel'].forEach(function (ev) { $('upBtn').addEventListener(ev, function () { flyUp = false; }); });
-  $('dnBtn').addEventListener('pointerdown', function (e) { e.preventDefault(); flyDown = true; });
-  ['pointerup', 'pointercancel'].forEach(function (ev) { $('dnBtn').addEventListener(ev, function () { flyDown = false; }); });
 
   window.addEventListener('keydown', function (e) {
-    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    keys[k] = true;
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true;
     if (state !== 'play') return;
-    if (k === 'r') triggerReload();
-    if (k === 'e') toggleVehicle();
-    if (k === 'f') pickupNearbyLoot();
-    if (k === 'm') toggleMinimap();
-    if (k === 'v') toggleMic();
-    if (k === 'q' && player && !player.v) { player.w = (player.w + 1) % WEAPONS.length; renderWeaponBar(); }
-    if (k >= '1' && k <= '4' && player && !player.v) { player.w = parseInt(k, 10) - 1; renderWeaponBar(); }
+    if (k === 'r') triggerReload(); if (k === 'e') toggleVehicle(); if (k === 'm') toggleMinimap();
   });
-  window.addEventListener('keyup', function (e) {
-    keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false;
-  });
+  window.addEventListener('keyup', function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
-    });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
   }
 
-  loadAccount();
-  renderLobbyChips();
-  initPreview();
-  requestAnimationFrame(loop);
+  loadAccount(); renderLobbyChips(); initPreview(); requestAnimationFrame(loop);
 })();
 </script>
 </body>
