@@ -17,6 +17,22 @@ export class RealGameplaySystem {
     this.matFlash = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.9 });
     this.uniformMats = this.uniformColors.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }));
     this.skinMats = this.skinColors.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }));
+
+    this.weaponSpecs = [
+      { sx: 1.0,  sy: 1.0,  sz: 1.0,  col: 0x2b2623, barrelZ: 1.15 }, // AK-47
+      { sx: 0.95, sy: 0.95, sz: 1.04, col: 0x1f2429, barrelZ: 1.25 }, // M416
+      { sx: 0.96, sy: 0.92, sz: 1.0,  col: 0x3b4236, barrelZ: 1.18 }, // SCAR-L
+      { sx: 0.82, sy: 0.88, sz: 0.78, col: 0x202326, barrelZ: 0.82 }, // UMP45
+      { sx: 1.15, sy: 1.1,  sz: 1.22, col: 0x3a2f25, barrelZ: 1.45 }, // DP-28
+      { sx: 1.18, sy: 1.15, sz: 0.96, col: 0x25282c, barrelZ: 1.05 }, // S12K
+      { sx: 1.02, sy: 0.92, sz: 1.38, col: 0x5c3a21, barrelZ: 1.65 }, // Kar98K
+      { sx: 1.06, sy: 0.96, sz: 1.48, col: 0x1e3a2f, barrelZ: 1.78 }, // AWM
+      { sx: 0.92, sy: 1.0,  sz: 0.88, col: 0x332219, barrelZ: 0.95 }, // Groza
+      { sx: 0.65, sy: 0.75, sz: 0.52, col: 0x111315, barrelZ: 0.55 }  // Pistol
+    ];
+    this.weaponMats = this.weaponSpecs.map(
+      (s) => new THREE.MeshStandardMaterial({ color: s.col, metalness: 0.6, roughness: 0.35 })
+    );
   }
 
   getGroundY(x, z) {
@@ -132,10 +148,28 @@ export class RealGameplaySystem {
     g.add(ring);
 
     g.userData = {
-      torsoPivot, headPivot, armLPivot, armRPivot, gunGroup, muzzleFlash,
-      legL, legR, recoil: 0, flashTimer: 0
+      torsoPivot, headPivot, armLPivot, armRPivot, gunGroup, receiver, barrel, muzzleFlash,
+      legL, legR, recoil: 0, flashTimer: 0, weaponIdx: 0
     };
+    this.setWeaponVisual({ mesh: g }, 0);
     return g;
+  }
+
+  setWeaponVisual(ent, weaponIdx = 0) {
+    const u = ent?.mesh?.userData;
+    if (!u?.gunGroup) return;
+    const idx = Math.abs(weaponIdx) % this.weaponSpecs.length;
+    if (u.weaponIdx === idx && u.receiver?.material === this.weaponMats[idx]) return;
+
+    const spec = this.weaponSpecs[idx];
+    const mat = this.weaponMats[idx];
+    u.gunGroup.scale.set(spec.sx, spec.sy, spec.sz);
+    if (u.receiver) u.receiver.material = mat;
+    if (u.barrel) {
+      u.barrel.material = mat;
+      u.barrel.position.z = spec.barrelZ;
+    }
+    u.weaponIdx = idx;
   }
 
   animateSoldier(ent, dt, moveSpeed = 0, isFiring = false) {
@@ -269,7 +303,7 @@ export class RealGameplaySystem {
     const allMats = [
       this.matVest, this.matBoot, this.matGun, this.matPack, this.matHair,
       this.matHelm, this.matTurb, this.matCap, this.matFlash,
-      ...this.uniformMats, ...this.skinMats
+      ...this.uniformMats, ...this.skinMats, ...this.weaponMats
     ];
     for (const m of allMats) m?.dispose();
   }
