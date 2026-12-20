@@ -1,17 +1,25 @@
 {
-  "name": "MSAONU ARMY",
+  "id": "./",
+  "name": "MSAONU ARMY 3D",
   "short_name": "MSAONU ARMY",
+  "description": "4x4 KM Tactical Battle Royale game with 3D customization, vehicles, and squad voice chat.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#27331c",
-  "theme_color": "#27331c",
+  "background_color": "#172112",
+  "theme_color": "#172112",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Crect width='512' height='512' fill='%2327331c'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23b8c93a' font-size='150' font-family='sans-serif'%3EMA%3C/text%3E%3C/svg%3E",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
