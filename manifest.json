@@ -9,16 +9,18 @@
   "orientation": "landscape",
   "background_color": "#172112",
   "theme_color": "#172112",
+  "lang": "en",
+  "dir": "ltr",
   "icons": [
     {
       "src": "./icon-192.png",
-      "sizes": "192x192",
+      "sizes": "2048x2048",
       "type": "image/png",
       "purpose": "any"
     },
     {
       "src": "./icon-512.png",
-      "sizes": "512x512",
+      "sizes": "2048x2048",
       "type": "image/png",
       "purpose": "any maskable"
     }
