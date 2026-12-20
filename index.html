@@ -65,6 +65,11 @@
   .kf-item { background: rgba(0,0,0,0.65); border-left: 3px solid var(--gold); padding: 3px 8px; border-radius: 4px; }
   #minimap { width: 116px; height: 116px; border-radius: 10px; border: 2px solid var(--line); background: #143d59; pointer-events: auto; }
 
+  #dmgLayer { position: fixed; inset: 0; pointer-events: none; z-index: 22; }
+  .dmg-pop { position: fixed; left: 50%; top: 43%; transform: translate(-50%, -50%); color: #fde047; text-shadow: 0 2px 6px rgba(0,0,0,0.95); font-size: 18px; font-weight: 900; animation: dmgRise 0.65s ease-out forwards; }
+  .dmg-pop.crit { color: #ef4444; font-size: 22px; }
+  @keyframes dmgRise { 0% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -36px) scale(1.15); } }
+
   #scopeOverlay { position: fixed; inset: 0; pointer-events: none; z-index: 18; display: none; border: 3px solid rgba(244,196,48,0.75); box-shadow: inset 0 0 130px rgba(0,0,0,0.82); }
   #scopeOverlay.on { display: block; }
   #crosshair { position: fixed; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%,-50%); pointer-events: none; z-index: 19; }
@@ -105,7 +110,7 @@
       <div class="brand-badge">MSA</div>
       <div>
         <h1>MSAONU ARMY 3D</h1>
-        <small id="mapSub">Marwar Frontier • Rajasthan Desert Forts, RPG, Jets &amp; Helis</small>
+        <small id="mapSub">Marwar Frontier • Black Highways, Dense Vehicles, RPG &amp; Helis</small>
       </div>
     </div>
     <div style="display:flex;gap:6px">
@@ -158,7 +163,8 @@
     </div>
     <canvas id="minimap" width="116" height="116"></canvas>
   </div>
-  <div class="pill" id="zonePill">10:00 • Zone: 12500m</div>
+  <div id="dmgLayer"></div>
+  <div class="pill" id="zonePill">10:00 • Zone: 9500m</div>
   <div id="dropBanner">🪂 BGMI AIRDROP INBOUND — CHECK MINIMAP!</div>
   <div id="zoneWarn">⚠️ OUTSIDE ZONE — MOVE INSIDE!</div>
   <div id="killFeed"></div>
@@ -225,7 +231,7 @@
   const SINGLE_MAP = {
     id: 'marwar',
     name: 'Marwar Frontier',
-    subtitle: 'Desert Forts, Sand Dunes, RPG, Jets & Helis',
+    subtitle: 'Desert Forts, Black Highways, RPG, Jets & Helis',
     seed: 606,
     sky: 0xe3a857,
     fog: 0xdca362,
@@ -368,10 +374,21 @@
     }, 1350);
   }
 
+  function showDamagePop(dmg, crit = false) {
+    const layer = $('dmgLayer');
+    if (!layer) return;
+    const el = document.createElement('div');
+    el.className = 'dmg-pop' + (crit ? ' crit' : '');
+    el.style.left = (48 + (Math.random() - 0.5) * 8) + '%';
+    el.style.top = (41 + (Math.random() - 0.5) * 6) + '%';
+    el.textContent = (crit ? 'CRIT -' : '-') + Math.round(dmg);
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 660);
+  }
+
   function getTerrainY(x, z) { return terrainSys?.getHeight ? terrainSys.getHeight(x, z) : 14; }
   function isWater(x, z) { return terrainSys?.isWater ? terrainSys.isWater(x, z) : getTerrainY(x, z) < WATER_LEVEL + 0.5; }
 
-  // Solid obstacle collision (walls, watchtowers, dunes bunkers, parked vehicles)
   function resolveObstacleCollisions(ent, radius = 2.2) {
     for (let i = 0; i < obstacles.length; i++) {
       const o = obstacles[i];
@@ -380,8 +397,7 @@
       const minDist = o.r + radius;
       if (dist < minDist && dist > 0.001) {
         const push = (minDist - dist) / dist;
-        ent.x += dx * push;
-        ent.z += dz * push;
+        ent.x += dx * push; ent.z += dz * push;
       }
     }
     for (let i = 0; i < vehicles.length; i++) {
@@ -389,11 +405,10 @@
       if (ent.v === v || v.isAir) continue;
       const dx = ent.x - v.x, dz = ent.z - v.z;
       const dist = Math.hypot(dx, dz);
-      const minDist = (ent.v ? 7.2 : 4.6);
+      const minDist = (ent.v ? 7.2 : 4.2);
       if (dist < minDist && dist > 0.001) {
-        const push = (minDist - dist) * 0.5 / dist;
+        const push = (minDist - dist) * 0.45 / dist;
         ent.x += dx * push; ent.z += dz * push;
-        if (ent.v) { v.x -= dx * push * 0.35; v.z -= dz * push * 0.35; }
       }
     }
   }
@@ -404,10 +419,27 @@
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xc27d46, roughness: 0.92 });
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9b6236, roughness: 0.95 });
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.5 });
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e2226, roughness: 0.9 });
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xf4c430 });
 
-    selectedMap.pois.forEach((poi, pi) => {
+    // Black asphalt highway connecting POIs + spawn
+    const pois = selectedMap.pois;
+    for (let i = 0; i < pois.length - 1; i++) {
+      const a = pois[i], b = pois[i + 1];
+      const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
+      const mx = (a.x + b.x) * 0.5, mz = (a.z + b.z) * 0.5;
+      const y = Math.max(WATER_LEVEL + 0.3, getTerrainY(mx, mz) + 0.35);
+      const road = new THREE.Mesh(new THREE.BoxGeometry(28, 0.4, len), roadMat);
+      road.position.set(mx, y, mz);
+      road.rotation.y = Math.atan2(dx, dz);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.48, len * 0.92), lineMat);
+      stripe.position.set(mx, y + 0.06, mz);
+      stripe.rotation.y = road.rotation.y;
+      mapDecorGroup.add(road, stripe);
+    }
+
+    pois.forEach((poi, pi) => {
       const y = Math.max(WATER_LEVEL, getTerrainY(poi.x, poi.z));
-      // Fort perimeter blocks + collision circles
       const offsets = [
         [-65, -45, 22, 16, 12, 12],
         [65, -45, 22, 16, 12, 12],
@@ -557,7 +589,7 @@
 
   function getNearestLoot() {
     if (!player || !player.alive || player.v) return null;
-    let best = null, bestD = 38;
+    let best = null, bestD = 42;
     for (const it of lootItems) {
       if (it.taken) continue;
       const d = Math.hypot(it.x - player.x, it.z - player.z);
@@ -570,6 +602,13 @@
     let best = selectedMap.pois[0]?.name || 'Marwar Frontier', bestD = Infinity;
     for (const p of selectedMap.pois) { const d = Math.hypot(p.x - x, p.z - z); if (d < bestD) { bestD = d; best = p.name; } }
     return best;
+  }
+
+  function addVehicleSpawn(type, x, z, isBoat = false) {
+    const m = createVehicle(type);
+    const y = isBoat ? WATER_LEVEL : Math.max(WATER_LEVEL + 0.5, getTerrainY(x, z) + 0.6);
+    m.position.set(x, y, z); scene.add(m);
+    vehicles.push({ type, x, y, z, rot: Math.PI / 2, speed: 0, vy: 0, rpm: 0.35, mesh: m, isBoat, isAir: type === 'jet' || type === 'heli' || type === 'horse' });
   }
 
   function buildWorld() {
@@ -601,23 +640,29 @@
     zone.mesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 900, 44, 1, true), new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
     zone.mesh.position.set(zone.x, 380, zone.z); zone.mesh.scale.set(zone.r, 1, zone.r); scene.add(zone.mesh);
 
-    // Dense ~500m grid vehicles (cars, buggies, bikes, scooters, helis, jets, horses + river boats)
+    // Guaranteed land vehicles right next to spawn & every POI
+    const nearLand = [
+      ['car', startX + 35, startZ + 22], ['buggy', startX + 55, startZ - 26],
+      ['bike', startX + 24, startZ - 42], ['heli', startX + 85, startZ + 65], ['jet', startX + 135, startZ - 85]
+    ];
+    nearLand.forEach(([t, x, z]) => addVehicleSpawn(t, x, z, false));
+
     const vPool = ['car', 'buggy', 'bike', 'scooter', 'heli', 'jet', 'horse'];
+    selectedMap.pois.forEach((poi, pi) => {
+      for (let k = 0; k < 4; k++) {
+        const ang = (k / 4) * Math.PI * 2 + pi * 0.4;
+        addVehicleSpawn(vPool[(pi * 3 + k) % vPool.length], poi.x + Math.cos(ang) * 95, poi.z + Math.sin(ang) * 95, false);
+      }
+      addVehicleSpawn('boat', selectedMap.riverCenter, poi.z, true);
+    });
+
+    // Dense ~500m grid land vehicles
     let vIdx = 0;
     for (let gx = -5500; gx <= 5500 && vehicles.length < 180; gx += 520) {
       for (let gz = -14500; gz <= -4500 && vehicles.length < 180; gz += 520) {
         if (Math.abs(gx - selectedMap.riverCenter) < 620) continue;
-        const type = vPool[(vIdx++) % vPool.length];
-        const m = createVehicle(type);
-        const y = Math.max(WATER_LEVEL, getTerrainY(gx, gz)) + 0.6;
-        m.position.set(gx, y, gz); scene.add(m);
-        vehicles.push({ type, x: gx, y, z: gz, rot: Math.PI / 2, speed: 0, vy: 0, rpm: 0.35, mesh: m, isBoat: false, isAir: type === 'jet' || type === 'heli' || type === 'horse' });
+        addVehicleSpawn(vPool[(vIdx++) % vPool.length], gx, gz, false);
       }
-    }
-    for (let rz = -14500; rz <= -4500; rz += 520) {
-      const boat = createVehicle('boat');
-      boat.position.set(selectedMap.riverCenter, WATER_LEVEL, rz); scene.add(boat);
-      vehicles.push({ type: 'boat', x: selectedMap.riverCenter, y: WATER_LEVEL, z: rz, rot: 0, speed: 0, vy: 0, rpm: 0.35, mesh: boat, isBoat: true, isAir: false });
     }
 
     const pMesh = makeSoldier(cust, 0x22c55e);
@@ -675,6 +720,7 @@
     ents.forEach((t) => {
       if (t.alive && t !== player && t.team !== player.team && Math.hypot(t.x - center.x, t.z - center.z) < radius) {
         damageEnt(t, dmg, player);
+        showDamagePop(dmg, true);
       }
     });
   }
@@ -695,7 +741,9 @@
     if (W.explosive) {
       detonateBlast(end, W.blastR || 46, W.dmg);
     } else if (tgt) {
-      combatWorld?.spawnImpactSparks?.(end); damageEnt(tgt, W.dmg, player); hitTimer = 0.12; $('hitMarker').style.display = 'block';
+      combatWorld?.spawnImpactSparks?.(end); damageEnt(tgt, W.dmg, player);
+      showDamagePop(W.dmg, W.dmg >= 75);
+      hitTimer = 0.12; $('hitMarker').style.display = 'block';
     }
   }
   function fireMissile() {
@@ -714,7 +762,7 @@
     if (!player || !player.alive || player.v || parachute.active) return;
     tone(130, 0.11, 'triangle', 0.24, 42);
     player.aimYaw = camYaw;
-    if (combatWorld?.performPunch) combatWorld.performPunch(player, ents, (t, dmg) => { damageEnt(t, dmg, player); addFeed('Punch -' + dmg); });
+    if (combatWorld?.performPunch) combatWorld.performPunch(player, ents, (t, dmg) => { damageEnt(t, dmg, player); showDamagePop(dmg, false); addFeed('Punch -' + dmg); });
   }
   function pickupLoot() {
     const item = getNearestLoot();
@@ -759,7 +807,7 @@
   function toggleVehicle() {
     if (!player || parachute.active) return;
     if (player.v) { player.v.speed = 0; player.v = null; player.mesh.visible = true; $('upBtn').style.display = $('dnBtn').style.display = $('mslBtn').style.display = 'none'; updateVehicleAudio(null); return; }
-    const best = vehicles.find((v) => Math.hypot(v.x - player.x, v.z - player.z) < 48);
+    const best = vehicles.find((v) => Math.hypot(v.x - player.x, v.z - player.z) < 85);
     if (best) { player.v = best; player.mesh.visible = false; $('upBtn').style.display = $('dnBtn').style.display = best.isAir ? 'flex' : 'none'; $('mslBtn').style.display = (best.type === 'jet' || best.type === 'heli') ? 'flex' : 'none'; if (best.type === 'horse') noise(0.24, 0.14, 950, true); addFeed('Entered ' + best.type.toUpperCase()); }
   }
   function toggleAds() { adsOn = !adsOn; $('scopeOverlay').classList.toggle('on', adsOn); updateHudLabels(); }
@@ -804,6 +852,7 @@
     const im = Math.hypot(ix, iy); if (im > 1) { ix /= im; iy /= im; }
 
     vehicles.forEach((v) => {
+      if (v.isBoat) { v.y = WATER_LEVEL; v.mesh.position.y = WATER_LEVEL; }
       if (v.type !== 'heli' && v.mesh?.userData?.rotor) { v.mesh.userData.rotor.rotation.y += dt * 4; v.mesh.userData.rotor2.rotation.y += dt * 4; }
       if (v.mesh?.userData?.wingL) { const fl = Math.sin(performance.now() * (player.v === v ? 0.016 : 0.005)) * 0.45; v.mesh.userData.wingL.rotation.z = fl; v.mesh.userData.wingR.rotation.z = -fl; }
     });
@@ -866,12 +915,18 @@
         if (Math.abs(steer) > 0.06) v.rot -= steer * dt * 2.35 * turnDir;
         const nx = THREE.MathUtils.clamp(v.x + Math.sin(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
         const nz = THREE.MathUtils.clamp(v.z + Math.cos(v.rot) * v.speed * dt, -WORLD_HALF + 80, WORLD_HALF - 80);
-        if (v.isBoat && terrainSys?.checkBoatBridgeClearance) {
-          const chk = terrainSys.checkBoatBridgeClearance({ x: nx, z: nz });
-          if (!chk.allowed) { v.speed *= -0.25; addFeed('Bridge: ' + chk.reason); } else { v.x = nx; v.z = nz; }
-        } else { v.x = nx; v.z = nz; }
-        resolveObstacleCollisions(v, 4.4);
-        v.y = v.isBoat ? WATER_LEVEL : getTerrainY(v.x, v.z);
+        if (v.isBoat) {
+          if (!isWater(nx, nz)) { v.speed *= -0.35; }
+          else if (terrainSys?.checkBoatBridgeClearance) {
+            const chk = terrainSys.checkBoatBridgeClearance({ x: nx, z: nz });
+            if (!chk.allowed) { v.speed *= -0.25; addFeed('Bridge: ' + chk.reason); } else { v.x = nx; v.z = nz; }
+          } else { v.x = nx; v.z = nz; }
+          v.y = WATER_LEVEL;
+        } else {
+          v.x = nx; v.z = nz;
+          resolveObstacleCollisions(v, 4.4);
+          v.y = Math.max(WATER_LEVEL, getTerrainY(v.x, v.z));
+        }
         v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.rot;
       }
       if (lookPid === null) camYaw = THREE.MathUtils.lerp(camYaw, v.rot, dt * 2.2);
@@ -945,7 +1000,7 @@
     if (player.alive && aliveEnemies === 0) { updateVehicleAudio(null); $('endTitle').textContent = 'WINNER WINNER DAL BAATI CHURMA!'; $('endStats').textContent = 'Kills: ' + kills; $('endScreen').classList.add('show'); }
     const mm = Math.floor(matchTime / 60), ss = Math.floor(matchTime % 60);
     $('zonePill').textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss + ' • Zone: ' + Math.round(zone.r) + 'm';
-    $('vehBtn').style.display = (player.v || vehicles.some((v) => Math.hypot(v.x - player.x, v.z - player.z) < 48)) ? 'flex' : 'none';
+    $('vehBtn').style.display = (player.v || vehicles.some((v) => Math.hypot(v.x - player.x, v.z - player.z) < 85)) ? 'flex' : 'none';
     $('vehBtn').textContent = player.v ? 'EXIT' : 'DRIVE';
 
     const nearLoot = getNearestLoot();
