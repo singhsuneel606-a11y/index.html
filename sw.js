@@ -1,4 +1,4 @@
-const CACHE = 'msaonu-army-v2';
+const CACHE = 'msaonu-army-v3';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -8,7 +8,9 @@ self.addEventListener('install', (e) => {
         './index.html',
         './manifest.json',
         './icon-192.png',
-        './icon-512.png'
+        './icon-512.png',
+        './terrain-50km.js',
+        './bgmi-detail-layer.js'
       ])
     )
   );
