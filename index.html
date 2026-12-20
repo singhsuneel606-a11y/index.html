@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>MSAONU ARMY 3D - Tactical Battle Royale</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#172112">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -69,6 +68,20 @@
   .dmg-pop { position: fixed; left: 50%; top: 43%; transform: translate(-50%, -50%); color: #fde047; text-shadow: 0 2px 6px rgba(0,0,0,0.95); font-size: 18px; font-weight: 900; animation: dmgRise 0.65s ease-out forwards; }
   .dmg-pop.crit { color: #ef4444; font-size: 22px; }
   @keyframes dmgRise { 0% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -36px) scale(1.15); } }
+
+  #grenadeArc {
+    position: fixed; left: 50%; top: 50%; width: 150px; height: 150px;
+    margin: -75px 0 0 -75px; pointer-events: none; z-index: 21; display: none;
+  }
+  #grenadeArc::before {
+    content: "💣"; position: absolute; left: 50%; top: -8px; transform: translateX(-50%);
+    font-size: 18px; filter: drop-shadow(0 0 6px #ef4444);
+  }
+  .arc-ring {
+    position: absolute; inset: 10px; border-radius: 50%;
+    border: 5px solid transparent; border-top-color: #ef4444;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.75);
+  }
 
   #scopeOverlay { position: fixed; inset: 0; pointer-events: none; z-index: 18; display: none; border: 3px solid rgba(244,196,48,0.75); box-shadow: inset 0 0 130px rgba(0,0,0,0.82); }
   #scopeOverlay.on { display: block; }
@@ -156,6 +169,7 @@
       <div class="pill">🛡 <span id="arBar"><span id="arFill"></span></span></div>
       <div class="pill">Alive <b id="alTxt">50</b></div>
       <div class="pill">Kills <b id="klTxt">0</b></div>
+      <div class="pill">Bot KO <b id="botKoTxt">0</b></div>
       <div class="pill" id="invPill">Med:1 • Arm:0</div>
       <div class="pill" id="stancePill">STAND • 1x</div>
       <div class="pill" id="poiPill">Amer Fort Yard</div>
@@ -167,6 +181,7 @@
     <canvas id="minimap" width="116" height="116"></canvas>
   </div>
   <div id="dmgLayer"></div>
+  <div id="grenadeArc"><div class="arc-ring"></div></div>
   <div class="pill" id="zonePill">10:00 • Zone: 9500m</div>
   <div id="dropBanner">🪂 BGMI AIRDROP INBOUND — CHECK MINIMAP!</div>
   <div id="zoneWarn">⚠️ OUTSIDE ZONE — MOVE INSIDE!</div>
@@ -227,26 +242,184 @@
     el.style.display = 'block';
   }
 
-  let Terrain50kmSystem = null;
-  let BgmiDetailLayer = null;
-  let CombatVehiclesWorldSystem = null;
-  let RealGameplaySystem = null;
-  let makeLootSymbolTexture = null;
-  let buildPoiLandmarks = null;
+  const UNIFORMS = [0x4c5f32, 0x26292e, 0xc9a86b, 0xf2f0e6];
+  const SKINS = [0xf1c9a5, 0xd9a273, 0xb27a4d, 0x7a4a2b];
+
+  function _h2(ix, iz, seed) {
+    let h = Math.imul(ix, 374761393) ^ Math.imul(iz, 668265263) ^ Math.imul(seed, 982451653);
+    h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function _vn(x, z, seed) {
+    const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+    const sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+    const a = _h2(ix, iz, seed), b = _h2(ix + 1, iz, seed), c = _h2(ix, iz + 1, seed), d = _h2(ix + 1, iz + 1, seed);
+    return a + (b - a) * sx + (c - a) * sz + (a - b - c + d) * sx * sz;
+  }
+  function _fbm(x, z, seed, oct) {
+    let v = 0, a = 0.5, f = 1, n = 0;
+    for (let i = 0; i < oct; i++) { v += a * _vn(x * f, z * f, seed + i * 17); n += a; a *= 0.5; f *= 2; }
+    return v / n;
+  }
+
+  class BuiltinTerrain {
+    constructor(scene, o) {
+      this.scene = scene; this.o = o || {};
+      this.seed = this.o.seed || 1; this.rc = this.o.riverCenter || 0;
+      this.rhw = (this.o.riverHalfWidth || 900) * 0.45; this.pois = this.o.pois || [];
+      this.wl = this.o.waterLevel || 0;
+      this.size = 5000; this.seg = 200; this.cell = this.size / this.seg;
+      const g = new THREE.PlaneGeometry(this.size, this.size, this.seg, this.seg); g.rotateX(-Math.PI / 2);
+      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+      this.geo = g;
+      this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
+      this.mesh.frustumCulled = false; scene.add(this.mesh);
+      const wg = new THREE.PlaneGeometry(14000, 14000); wg.rotateX(-Math.PI / 2);
+      this.water = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: 0x1f6f9a, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.82 }));
+      this.water.position.y = this.wl - 0.15; this.water.frustumCulled = false; scene.add(this.water);
+      this.cx = 1e9; this.cz = 1e9;
+    }
+    getHeight(x, z) {
+      const s = this.seed;
+      let h = 14 + (_fbm(x / 1400, z / 1400, s, 4) - 0.5) * 34 + (_fbm(x / 260, z / 260, s + 99, 3) - 0.5) * 7;
+      h += Math.sin(x * 0.004 + _vn(x / 900, z / 900, s + 5) * 6) * 3;
+      const rw = this.rhw * 1.6, d = Math.abs(x - this.rc - Math.sin(z * 0.0009) * 180);
+      if (d < rw) { let t = 1 - d / rw; t = t * t * (3 - 2 * t); h += (-6 - h) * Math.min(1, t * 1.35); }
+      for (let i = 0; i < this.pois.length; i++) {
+        const p = this.pois[i], dd = Math.hypot(x - p.x, z - p.z);
+        if (dd < 420) { let t = dd < 220 ? 1 : 1 - (dd - 220) / 200; t = t * t * (3 - 2 * t); h += (14 - h) * t; }
+      }
+      return h;
+    }
+    isWater(x, z) { return this.getHeight(x, z) < this.wl + 0.5; }
+    rebuild(px, pz) {
+      const cs = this.cell; this.cx = Math.round(px / cs) * cs; this.cz = Math.round(pz / cs) * cs;
+      const pos = this.geo.attributes.position, col = this.geo.attributes.color;
+      this.mesh.position.set(this.cx, 0, this.cz);
+      for (let i = 0; i < pos.count; i++) {
+        const wx = pos.getX(i) + this.cx, wz = pos.getZ(i) + this.cz, h = this.getHeight(wx, wz);
+        pos.setY(i, h);
+        const n = _vn(wx / 55, wz / 55, this.seed + 3), k = 0.86 + n * 0.24;
+        let r = 0.84, g = 0.65, b = 0.38;
+        if (h < 1.5) { r = 0.52; g = 0.47; b = 0.33; }
+        else if (h > 26) { r = 0.58; g = 0.45; b = 0.32; }
+        else if (n > 0.72) { r = 0.55; g = 0.6; b = 0.32; }
+        col.setXYZ(i, r * k, g * k, b * k);
+      }
+      pos.needsUpdate = true; col.needsUpdate = true;
+      this.geo.computeVertexNormals(); this.geo.computeBoundingSphere();
+    }
+    update(pl) {
+      if (!pl) return;
+      if (Math.hypot(pl.x - this.cx, pl.z - this.cz) > 350) this.rebuild(pl.x, pl.z);
+      this.water.position.x = pl.x; this.water.position.z = pl.z;
+    }
+    dispose() {
+      this.scene.remove(this.mesh); this.scene.remove(this.water);
+      this.geo.dispose(); this.water.geometry.dispose();
+    }
+  }
+
+  class BuiltinCombatWorld {
+    constructor(scene) { this.scene = scene; this.items = []; this.mats = {}; this.sparkGeo = new THREE.SphereGeometry(0.6, 6, 5); }
+    spawnBulletTracer(a, b, color) {
+      const len = a.distanceTo(b); if (len < 0.5) return;
+      const key = color || 0xffe066;
+      const mat = this.mats[key] || (this.mats[key] = new THREE.MeshBasicMaterial({ color: key }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, len), mat);
+      m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b);
+      this.scene.add(m); this.items.push({ mesh: m, t: 0, life: 0.07, kind: 'line' });
+    }
+    spawnImpactSparks(p) {
+      const m = new THREE.Mesh(this.sparkGeo, new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.9 }));
+      m.position.copy(p); this.scene.add(m); this.items.push({ mesh: m, t: 0, life: 0.35, kind: 'spark' });
+    }
+    populateRealWorldProps() {}
+    performPunch(pl, list, cb) {
+      const yaw = pl.aimYaw != null ? pl.aimYaw : pl.rot, fx = Math.sin(yaw), fz = Math.cos(yaw);
+      let best = null, bd = 7;
+      for (const e of list) {
+        if (!e.alive || e === pl || e.team === pl.team) continue;
+        const dx = e.x - pl.x, dz = e.z - pl.z, d = Math.hypot(dx, dz);
+        if (d < bd && (dx * fx + dz * fz) / (d || 1) > 0.2) { bd = d; best = e; }
+      }
+      if (best) cb(best, 25);
+    }
+    update(dt) {
+      for (let i = this.items.length - 1; i >= 0; i--) {
+        const it = this.items[i]; it.t += dt;
+        if (it.kind === 'spark') { const s = 1 + it.t * 14; it.mesh.scale.set(s, s, s); it.mesh.material.opacity = Math.max(0, 0.9 * (1 - it.t / it.life)); }
+        if (it.t >= it.life) {
+          this.scene.remove(it.mesh); it.mesh.geometry.dispose?.();
+          if (it.kind === 'spark') it.mesh.material.dispose();
+          this.items.splice(i, 1);
+        }
+      }
+    }
+    dispose() { this.items.forEach((it) => this.scene.remove(it.mesh)); this.items = []; }
+  }
+
+  class BuiltinGameplay {
+    createArticulatedSoldier(A, col) {
+      A = A || {};
+      const g = new THREE.Group();
+      const uni = new THREE.MeshStandardMaterial({ color: UNIFORMS[A.u || 0], roughness: 0.85 });
+      const skin = new THREE.MeshStandardMaterial({ color: SKINS[A.sk == null ? 1 : A.sk], roughness: 0.7 });
+      const dark = new THREE.MeshStandardMaterial({ color: 0x1d1f1a, roughness: 0.9 });
+      const leg = (x) => {
+        const p = new THREE.Group(); p.position.set(x, 1.65, 0);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.65, 0.6), uni); m.position.y = -0.82; p.add(m);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.8), dark); b.position.set(0, -1.6, 0.1); p.add(b);
+        g.add(p); return p;
+      };
+      const arm = (x) => {
+        const p = new THREE.Group(); p.position.set(x, 3.05, 0); p.rotation.x = -1.2;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.3, 0.45), uni); m.position.y = -0.62; p.add(m);
+        const h = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.3, 0.34), skin); h.position.y = -1.35; p.add(h);
+        g.add(p); return p;
+      };
+      const u = g.userData;
+      u.legL = leg(-0.3); u.legR = leg(0.3); u.armL = arm(-0.88); u.armR = arm(0.88);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.45, 0.78), uni); torso.position.y = 2.55; g.add(torso);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 12, 10), skin); head.position.y = 3.68; g.add(head);
+      const h = A.h == null ? 1 : A.h;
+      if (h === 1) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.56, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3b4a2a, roughness: 0.8 })); m.position.y = 3.75; g.add(m); }
+      else if (h === 2) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 8), new THREE.MeshStandardMaterial({ color: 0xd9462c, roughness: 0.9 })); m.scale.set(1, 0.7, 1); m.position.y = 3.95; g.add(m); }
+      else if (h === 3) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.52, 0.3, 12), new THREE.MeshStandardMaterial({ color: 0x26292e })); m.position.y = 3.98; g.add(m); const v = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x26292e })); v.position.set(0, 3.88, 0.5); g.add(v); }
+      if (A.a === 1) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.2, 0.45), new THREE.MeshStandardMaterial({ color: 0x3b3a2a, roughness: 1 })); b.position.set(0, 2.7, -0.62); g.add(b); }
+      const gun = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 1.7), new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.6, metalness: 0.4 }));
+      gun.position.set(0.15, 2.55, 1.15); g.add(gun); u.gun = gun;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.3, 16), new THREE.MeshBasicMaterial({ color: col || 0xf4c430, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
+      u.ph = 0;
+      return g;
+    }
+    setWeaponVisual(ent, idx) {
+      const gun = ent && ent.mesh && ent.mesh.userData && ent.mesh.userData.gun; if (!gun) return;
+      const cfg = [[1, 1, 0x5a3b1e], [1, 1, 0x2b2e33], [1, 1, 0x8a7a55], [0.7, 1, 0x2b2e33], [1.05, 1.2, 0x33363a], [0.85, 1.4, 0x1e1f22], [1.5, 0.8, 0x6b4a2a], [1.6, 0.9, 0x3b4a2a], [1, 1, 0x1e1f22], [1.3, 1.9, 0x6a5a2a]][idx] || [1, 1, 0x2b2e33];
+      gun.scale.set(cfg[1], cfg[1], cfg[0]); gun.material.color.setHex(cfg[2]);
+    }
+    animateSoldier(ent, dt, speed, firing) {
+      const g = ent && ent.mesh, u = g && g.userData; if (!u || !u.legL) return;
+      u.ph += dt * Math.min(speed || 0, 40) * 0.35;
+      const sw = (speed || 0) > 0.5 ? Math.sin(u.ph) * 0.7 : 0;
+      u.legL.rotation.x = sw; u.legR.rotation.x = -sw;
+      u.armL.rotation.x = -1.2 + sw * 0.15; u.armR.rotation.x = -1.2 - sw * 0.15;
+      u.gun.position.z = firing ? 1.02 : 1.15;
+    }
+  }
+
+  const Terrain50kmSystem = BuiltinTerrain;
+  const CombatVehiclesWorldSystem = BuiltinCombatWorld;
+  const RealGameplaySystem = BuiltinGameplay;
+  let BgmiDetailLayer = null, makeLootSymbolTexture = null, buildPoiLandmarks = null;
 
   const SINGLE_MAP = {
     id: 'marwar',
     name: 'Marwar Frontier',
     subtitle: 'Desert Forts, Black Highways, RPG, Jets & Helis',
-    seed: 606,
-    sky: 0xe3a857,
-    fog: 0xdca362,
-    fogDens: 0.00058,
-    sun: 0xffdca0,
-    riverCenter: 0,
-    riverHalfWidth: 920,
-    zone: { x: 0, z: -9500, r: 9500 },
-    spawn: { x: -1200, z: -9500 },
+    seed: 606, sky: 0xe3a857, fog: 0xdca362, fogDens: 0.00058, sun: 0xffdca0,
+    riverCenter: 0, riverHalfWidth: 920, zone: { x: 0, z: -9500, r: 9500 }, spawn: { x: -1200, z: -9500 },
     pois: [
       { name: 'Amer Fort Yard', x: -1200, z: -9500 },
       { name: 'Hawa Mahal Chowk', x: 0, z: -9500 },
@@ -282,25 +455,23 @@
     { name: 'Groza', dmg: 31, range: 255, cd: 0.115, mag: 30, recoil: 0.022 },
     { name: 'RPG-7', dmg: 135, range: 340, cd: 1.25, mag: 3, recoil: 0.11, explosive: true, blastR: 48 }
   ];
-  const UNIFORMS = [0x4c5f32, 0x26292e, 0xc9a86b, 0xf2f0e6];
-  const SKINS = [0xf1c9a5, 0xd9a273, 0xb27a4d, 0x7a4a2b];
 
   let selectedMap = SINGLE_MAP, selectedBg = BG_THEMES[0], selectedMode = MODES[0];
   let cust = { u: 0, h: 1, a: 1, sk: 1 };
-  let bgmOn = true, state = 'menu', kills = 0, matchTime = 600, dropGrace = 0;
+  let bgmOn = true, state = 'menu', kills = 0, botKills = 0, matchTime = 600, dropGrace = 0;
   let scene = null, camera = null, renderer = null, pvRenderer = null, pvScene = null, pvCam = null, pvAvatar = null;
   let terrainSys = null, detailLayer = null, combatWorld = null, gameplaySys = null, poiLandmarks = null, mapDecorGroup = null;
-  let obstacles = [], vehicles = [], ents = [], lootItems = [], airDrops = [], player = null;
+  let obstacles = [], vehicles = [], ents = [], lootItems = [], airDrops = [], activeGrenades = [], player = null;
   let zone = { x: 0, z: -9500, r: 9500, dps: 3.5, mesh: null };
   let stance = 'stand', jumpVel = 0, airborne = false, adsOn = false, scopeLv = 1, recoilPitch = 0;
   let parachute = { active: false, inPlane: false, canopy: null };
   let camYaw = Math.PI, camPitch = 0;
   let plane = null, lean = 0, leanBtn = 0, sprayN = 0, sprayT = 0;
   let keys = {}, jv = { x: 0, y: 0 }, firing = false, flyUp = false, flyDown = false;
-  let lookPid = null, lx = 0, ly = 0, footTimer = 0, bgmTimer = null, bgmStep = 0, mslCd = 0, hitTimer = 0, dropTimer = 0, dropBannerTimer = 0;
+  let lookPid = null, lx = 0, ly = 0, footTimer = 0, bgmTimer = null, bgmStep = 0, mslCd = 0;
+  let hitTimer = 0, dropTimer = 0, dropBannerTimer = 0, grenadeBeepCd = 0;
   const lootTexCache = new Map();
 
-  // A. Detailed 3D vehicle builders
   const VM = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5, metalness: 0.25 }, o));
   const P = (g, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); g.add(m); return m; };
   const BX = (w, h, d) => new THREE.BoxGeometry(w, h, d), CY = (r, h, s = 12) => new THREE.CylinderGeometry(r, r, h, s);
@@ -444,6 +615,12 @@
     else if (wIdx === 0 || wIdx === 4 || wIdx === 8) { noise(0.12, 0.26, 1900); tone(140, 0.1, 'sawtooth', 0.18, 45); }
     else { noise(0.08, 0.22, 2800); tone(210, 0.07, 'square', 0.11, 75); }
   }
+  function playGrenadeWarningCue(dist) {
+    if (!AC || AC.state !== 'running') return 0.5;
+    const urgency = THREE.MathUtils.clamp(1 - dist / 120, 0, 1);
+    tone(820 + urgency * 420, 0.08, 'square', 0.07 + urgency * 0.09, 540);
+    return 0.9 - urgency * 0.58;
+  }
   function updateVehicleAudio(veh) {
     if (!AC) return;
     try {
@@ -530,7 +707,6 @@
     }
   }
 
-  // B. InstancedMesh Rajasthan map props
   const _d = new THREE.Object3D(); _d.rotation.order = 'YXZ';
   function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
   function inst(geo, mat, n, place) {
@@ -769,16 +945,16 @@
     scene.add(new THREE.HemisphereLight(0xfff5e0, 0x3b4d2b, 0.95));
     const sun = new THREE.DirectionalLight(selectedBg.sun, 1.25); sun.position.set(400, 900, 300); scene.add(sun);
 
-    try { terrainSys = Terrain50kmSystem ? new Terrain50kmSystem(scene, { worldHalf: WORLD_HALF, waterLevel: WATER_LEVEL, seed: selectedMap.seed, riverCenter: selectedMap.riverCenter, riverHalfWidth: selectedMap.riverHalfWidth }) : null; } catch (_) {}
+    try { terrainSys = Terrain50kmSystem ? new Terrain50kmSystem(scene, { worldHalf: WORLD_HALF, waterLevel: WATER_LEVEL, seed: selectedMap.seed, riverCenter: selectedMap.riverCenter, riverHalfWidth: selectedMap.riverHalfWidth, pois: selectedMap.pois }) : null; } catch (_) {}
     try { detailLayer = BgmiDetailLayer && terrainSys ? new BgmiDetailLayer(scene, terrainSys, { propCount: 2200, seed: selectedMap.seed }) : null; } catch (_) {}
     try { combatWorld = CombatVehiclesWorldSystem ? new CombatVehiclesWorldSystem(scene, terrainSys, { brandText: 'MSAONU ARMY' }) : null; } catch (_) {}
     try { gameplaySys = RealGameplaySystem ? new RealGameplaySystem(scene, terrainSys) : null; } catch (_) {}
     try { poiLandmarks = buildPoiLandmarks ? buildPoiLandmarks(scene, selectedMap, getTerrainY) : null; } catch (_) {}
     buildRajasthanFortDecor();
 
-    vehicles = []; ents = []; lootItems = []; airDrops = [];
-    kills = 0; matchTime = 600; dropGrace = 0; adsOn = false; scopeLv = 1; stance = 'stand'; recoilPitch = 0; camPitch = 0; lean = 0; leanBtn = 0; sprayN = 0; sprayT = 0; dropTimer = 18; dropBannerTimer = 0;
-    $('scopeOverlay').classList.remove('on'); $('endScreen').classList.remove('show'); $('dropBanner').style.display = 'none';
+    vehicles = []; ents = []; lootItems = []; airDrops = []; activeGrenades = [];
+    kills = 0; botKills = 0; matchTime = 600; dropGrace = 0; adsOn = false; scopeLv = 1; stance = 'stand'; recoilPitch = 0; camPitch = 0; lean = 0; leanBtn = 0; sprayN = 0; sprayT = 0; dropTimer = 18; dropBannerTimer = 0; grenadeBeepCd = 0;
+    $('scopeOverlay').classList.remove('on'); $('endScreen').classList.remove('show'); $('dropBanner').style.display = 'none'; $('grenadeArc').style.display = 'none';
 
     const startX = selectedMap.spawn.x, startZ = selectedMap.spawn.z, startY = getTerrainY(startX, startZ) + 260;
     selectedMap.pois.forEach((p) => combatWorld?.populateRealWorldProps?.(p.x, p.z));
@@ -787,7 +963,7 @@
 
     zone.x = selectedMap.zone.x; zone.z = selectedMap.zone.z; zone.r = selectedMap.zone.r;
     zone.mesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 900, 44, 1, true), new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
-    zone.mesh.position.set(zone.x, 380, zone.z); zone.mesh.scale.set(zone.r, 1, zone.r); scene.add(zone.mesh);
+    zone.mesh.position.set(zone.x, 380, zone.z); zone.mesh.scale.set(zone.r, 1, zone.r); scene.add(zone.mesh); zoneInit();
 
     const nearLand = [
       ['car', startX + 35, startZ + 22], ['buggy', startX + 55, startZ - 26],
@@ -817,8 +993,6 @@
     player = { x: startX, y: startY, z: startZ, rot: Math.PI / 2, aimYaw: Math.PI, hp: 100, armor: 50, med: 1, armKit: 0, band: 0, helmet: 0, vest: 0, alive: true, bot: false, team: 0, mesh: pMesh, cd: 0, w: 9, v: null, ammo: WEAPONS.map((w) => w.mag) };
     ents.push(player);
 
-    const canopy = new THREE.Mesh(new THREE.ConeGeometry(7.5, 5, 12), new THREE.MeshBasicMaterial({ color: 0xeab308, transparent: true, opacity: 0.85 }));
-    scene.remove(canopy);
     parachute = { active: true, inPlane: true, canopy: null };
     setupPlane(startX, startZ, startY);
     player.mesh.visible = false;
@@ -843,6 +1017,76 @@
     updateHudLabels();
   }
 
+  const ZONE_PHASES = [
+    { wait: 60, shrink: 50, r: 6200, dps: 1.5 },
+    { wait: 50, shrink: 45, r: 4000, dps: 2.5 },
+    { wait: 45, shrink: 40, r: 2400, dps: 4 },
+    { wait: 35, shrink: 35, r: 1300, dps: 6 },
+    { wait: 30, shrink: 30, r: 700, dps: 9 },
+    { wait: 20, shrink: 20, r: 250, dps: 14 }
+  ];
+  let zs = null, lastHead = false;
+  function pickNextCircle(r) {
+    const a = Math.random() * Math.PI * 2, d = Math.random() * Math.max(0, zone.r - r) * 0.9;
+    return { x: zone.x + Math.cos(a) * d, z: zone.z + Math.sin(a) * d, r };
+  }
+  function zoneInit() {
+    const p = ZONE_PHASES[0];
+    zs = { i: 0, t: p.wait, shrinking: false, from: null, to: pickNextCircle(p.r) };
+    zone.dps = p.dps;
+  }
+  function updateZoneSys(dt) {
+    if (!zs) return;
+    const p = ZONE_PHASES[zs.i];
+    zs.t -= dt;
+    if (!zs.shrinking) {
+      if (zs.t <= 0) { zs.shrinking = true; zs.t = p.shrink; zs.from = { x: zone.x, z: zone.z, r: zone.r }; addFeed('⚠️ Zone shrinking! Phase ' + (zs.i + 1)); }
+    } else {
+      const k = 1 - Math.max(0, zs.t) / p.shrink;
+      zone.x = zs.from.x + (zs.to.x - zs.from.x) * k;
+      zone.z = zs.from.z + (zs.to.z - zs.from.z) * k;
+      zone.r = zs.from.r + (zs.to.r - zs.from.r) * k;
+      if (zs.t <= 0) {
+        zs.shrinking = false;
+        if (zs.i < ZONE_PHASES.length - 1) { zs.i++; const n = ZONE_PHASES[zs.i]; zs.t = n.wait; zs.to = pickNextCircle(n.r); zone.dps = n.dps; addFeed('🔵 New safe zone marked'); }
+        else zs.t = 99999;
+      }
+    }
+    if (zone.mesh) { zone.mesh.position.set(zone.x, 380, zone.z); zone.mesh.scale.set(zone.r, 1, zone.r); }
+    ents.forEach((e) => { if (e.bot && e.alive && Math.hypot(e.x - zone.x, e.z - zone.z) > zone.r) damageEnt(e, zone.dps * dt * 0.5, null); });
+  }
+  function hasLOS(a, b) {
+    const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
+    for (const o of obstacles) {
+      if (o.r < 4) continue;
+      const t = ((o.x - a.x) * dx + (o.z - a.z) * dz) / l2;
+      if (t < 0.05 || t > 0.95) continue;
+      const px = a.x + dx * t - o.x, pz = a.z + dz * t - o.z;
+      if (px * px + pz * pz < o.r * o.r * 0.6) return false;
+    }
+    return true;
+  }
+  function findTargetByCrosshair(W) {
+    camera.updateMatrixWorld();
+    const o = new THREE.Vector3(), d = new THREE.Vector3();
+    camera.getWorldPosition(o); camera.getWorldDirection(d);
+    let best = null, bt = 1e9; lastHead = false;
+    for (const e of ents) {
+      if (!e.alive || e === player || e.team === player.team) continue;
+      if (Math.hypot(e.x - player.x, e.z - player.z) > W.range) continue;
+      const c = new THREE.Vector3(e.x - o.x, (e.y + 2.4) - o.y, e.z - o.z);
+      const t = c.dot(d); if (t < 5) continue;
+      const perp = c.clone().addScaledVector(d, -t).length();
+      const tol = (adsOn ? 2.0 : 2.8) + t * 0.012;
+      if (perp < tol && t < bt && hasLOS(player, e)) {
+        bt = t; best = e;
+        const h = new THREE.Vector3(e.x - o.x, (e.y + 3.7) - o.y, e.z - o.z), ht = h.dot(d);
+        lastHead = h.addScaledVector(d, -ht).length() < 0.9 + ht * 0.004;
+      }
+    }
+    return best;
+  }
+
   function addFeed(txt) {
     const d = document.createElement('div'); d.className = 'kf-item'; d.textContent = txt;
     $('killFeed').appendChild(d);
@@ -858,8 +1102,8 @@
     if (e.hp <= 0) {
       e.hp = 0; e.alive = false;
       if (e.mesh) scene.remove(e.mesh);
-      if (by === player) { kills++; addFeed('Eliminated (' + kills + ')'); }
-      if (e === player) { updateVehicleAudio(null); $('endTitle').textContent = 'ELIMINATED'; $('endStats').textContent = 'Kills: ' + kills; $('endScreen').classList.add('show'); }
+      if (by === player) { kills++; if (e.bot) botKills++; addFeed((e.bot ? 'Bot KO ' : 'Eliminated ') + '(' + kills + ')'); }
+      if (e === player) { updateVehicleAudio(null); $('endTitle').textContent = 'ELIMINATED'; $('endStats').textContent = 'Kills: ' + kills + ' • Bot KO: ' + botKills; $('endScreen').classList.add('show'); }
     }
   }
 
@@ -893,13 +1137,14 @@
     resolveObstacleCollisions(b, 2.2); b.y = Math.max(0, getTerrainY(b.x, b.z));
     if (b.mesh) { b.mesh.position.set(b.x, b.y, b.z); b.mesh.rotation.y = aware ? Math.atan2(t.x - b.x, t.z - b.z) : b.rot; gameplaySys?.animateSoldier?.(b, dt, sp, false); }
     if (!aware || (t === player && prot)) return;
-    if (b.cd <= 0 && td < 200) {
+    if (b.cd <= 0 && td < 200 && hasLOS(b, t)) {
       b.cd = 0.35 + Math.random() * 0.4;
       if (Math.random() < 0.6 - td / 400) { const hs = t === player && Math.random() < 0.12; damageEnt(t, hs ? 10 * (1 - 0.25 * (player.helmet || 0)) : 5, b); }
       if (b.mesh) combatWorld?.spawnBulletTracer?.(new THREE.Vector3(b.x, b.y + 2.8, b.z), new THREE.Vector3(t.x, t.y + 2.5, t.z), 0xff595e);
     }
     if (b.gcd <= 0 && td > 25 && td < 110) {
       b.gcd = 14 + Math.random() * 10; const gx = t.x + (Math.random() - 0.5) * 10, gz = t.z + (Math.random() - 0.5) * 10;
+      activeGrenades.push({ x: gx, z: gz, expires: performance.now() + 1400 });
       if (t === player) addFeed('💣 Grenade incoming!');
       setTimeout(() => { if (state === 'play' && b.alive) grenadeBlast(gx, gz, b); }, 1400);
     }
@@ -926,7 +1171,7 @@
     updateHudLabels();
 
     const origin = new THREE.Vector3(player.x + Math.sin(player.rot) * 1.6, player.y + 2.8, player.z + Math.cos(player.rot) * 1.6);
-    const tgt = ents.find((e) => e.alive && e !== player && e.team !== player.team && Math.hypot(e.x - player.x, e.z - player.z) < W.range);
+    const tgt = findTargetByCrosshair(W); const dmgV = W.dmg * (lastHead ? 1.8 : 1);
     const dir = tgt
       ? new THREE.Vector3(tgt.x - origin.x, (tgt.y + 2.5) - origin.y, tgt.z - origin.z).normalize()
       : new THREE.Vector3(Math.sin(camYaw), -camPitch * 0.6, Math.cos(camYaw)).normalize();
@@ -942,8 +1187,8 @@
     if (W.explosive) {
       detonateBlast(end, W.blastR || 46, W.dmg);
     } else if (tgt) {
-      combatWorld?.spawnImpactSparks?.(end); damageEnt(tgt, W.dmg, player);
-      showDamagePop(W.dmg, W.dmg >= 75);
+      combatWorld?.spawnImpactSparks?.(end); damageEnt(tgt, dmgV, player);
+      showDamagePop(dmgV, lastHead || W.dmg >= 75);
       hitTimer = 0.12; $('hitMarker').style.display = 'block';
     }
   }
@@ -1042,6 +1287,7 @@
     if (dropGrace > 0) dropGrace -= dt;
     if (hitTimer > 0) { hitTimer -= dt; if (hitTimer <= 0) $('hitMarker').style.display = 'none'; }
     if (dropBannerTimer > 0) { dropBannerTimer -= dt; if (dropBannerTimer <= 0) $('dropBanner').style.display = 'none'; }
+    if (grenadeBeepCd > 0) grenadeBeepCd -= dt;
     recoilPitch = Math.max(0, recoilPitch - dt * 0.45);
     const leanT = player.v ? 0 : leanBtn || ((keys.e ? 1 : 0) - (keys.q ? 1 : 0));
     lean += (leanT - lean) * Math.min(1, dt * 10);
@@ -1188,8 +1434,7 @@
       botAI(b, dt, isProtected);
     }
 
-    zone.r = Math.max(800, zone.r - 10 * dt);
-    if (zone.mesh) zone.mesh.scale.set(zone.r, 1, zone.r);
+    updateZoneSys(dt);
     const outside = Math.hypot(player.x - zone.x, player.z - zone.z) > zone.r;
     $('zoneWarn').style.display = outside ? 'block' : 'none';
     if (outside && !isProtected) damageEnt(player, zone.dps * dt, null);
@@ -1205,12 +1450,27 @@
     camera.position.set(player.x - Math.sin(camYaw) * dist + lrx, player.y + eye + camPitch * 10 + recoilPitch * 12, player.z - Math.cos(camYaw) * dist + lrz);
     camera.lookAt(player.x + Math.sin(camYaw) * 20 + lrx, player.y + 3 + recoilPitch * 16 - camPitch * 30, player.z + Math.cos(camYaw) * 20 + lrz);
 
+    const now = performance.now();
+    activeGrenades = activeGrenades.filter((g) => g.expires > now && Math.hypot(g.x - player.x, g.z - player.z) < 120);
+    const arcEl = $('grenadeArc');
+    if (activeGrenades.length && player.alive) {
+      const nearest = activeGrenades.reduce((a, b) => Math.hypot(a.x - player.x, a.z - player.z) < Math.hypot(b.x - player.x, b.z - player.z) ? a : b);
+      const distG = Math.hypot(nearest.x - player.x, nearest.z - player.z);
+      const screenAngle = Math.atan2(nearest.x - player.x, nearest.z - player.z) - camYaw;
+      arcEl.style.display = 'block';
+      arcEl.style.transform = `rotate(${-screenAngle}rad)`;
+      if (grenadeBeepCd <= 0) grenadeBeepCd = playGrenadeWarningCue(distG);
+    } else {
+      arcEl.style.display = 'none';
+      grenadeBeepCd = 0;
+    }
+
     $('hpFill').style.width = player.hp + '%'; $('arFill').style.width = player.armor + '%';
     $('poiPill').textContent = getNearestPoiName(player.x, player.z);
     const alive = ents.filter((e) => e.alive);
     const aliveEnemies = alive.filter((e) => e.team !== player.team).length;
-    $('alTxt').textContent = alive.length; $('klTxt').textContent = kills;
-    if (player.alive && aliveEnemies === 0) { updateVehicleAudio(null); $('endTitle').textContent = 'WINNER WINNER DAL BAATI CHURMA!'; $('endStats').textContent = 'Kills: ' + kills; $('endScreen').classList.add('show'); }
+    $('alTxt').textContent = alive.length; $('klTxt').textContent = kills; $('botKoTxt').textContent = botKills;
+    if (player.alive && aliveEnemies === 0) { updateVehicleAudio(null); $('endTitle').textContent = 'WINNER WINNER DAL BAATI CHURMA!'; $('endStats').textContent = 'Kills: ' + kills + ' • Bot KO: ' + botKills; $('endScreen').classList.add('show'); }
     const mm = Math.floor(matchTime / 60), ss = Math.floor(matchTime % 60);
     $('zonePill').textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss + ' • Zone: ' + Math.round(zone.r) + 'm';
     $('vehBtn').style.display = (player.v || vehicles.some((v) => Math.hypot(v.x - player.x, v.z - player.z) < 85)) ? 'flex' : 'none';
@@ -1371,27 +1631,7 @@
   }
 
   async function loadModulesBackground() {
-    const specs = [
-      ['terrain-50km.js', (m) => { Terrain50kmSystem = m.Terrain50kmSystem || null; }],
-      ['bgmi-detail-layer.js', (m) => { BgmiDetailLayer = m.BgmiDetailLayer || null; }],
-      ['combat-vehicles-world.js', (m) => { CombatVehiclesWorldSystem = m.CombatVehiclesWorldSystem || null; }],
-      ['real-gameplay.js', (m) => { RealGameplaySystem = m.RealGameplaySystem || null; }],
-      ['maps-rajasthan.js', (m) => {
-        makeLootSymbolTexture = m.makeLootSymbolTexture || null;
-        buildPoiLandmarks = m.buildPoiLandmarks || null;
-      }]
-    ];
-    const failed = [];
-    await Promise.allSettled(specs.map(async ([file, apply]) => {
-      try {
-        const mod = await import(`./${file}`);
-        apply(mod);
-      } catch (err) {
-        failed.push(file);
-        console.warn('Module load fallback:', file, err);
-      }
-    }));
-    if (failed.length) showStatus('Fallback active for: ' + failed.join(', '));
+    gameplaySys = new RealGameplaySystem();
     rebuildPreview();
   }
 
