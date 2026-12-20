@@ -3,13 +3,13 @@ export class Terrain50kmSystem {
     this.scene = scene;
     this.worldHalf = options.worldHalf ?? 25000;
     this.chunkSize = options.chunkSize ?? 500;
-    this.segments = options.segments ?? 16;
+    this.segments = options.segments ?? 14;
     this.viewRadius = options.viewRadius ?? 2;
     this.seed = options.seed ?? 606;
     this.waterLevel = options.waterLevel ?? 0;
     this.chunks = new Map();
+    this.props = [];
 
-    // River channel separating West & East islands
     this.river = {
       axis: 'z',
       center: 0,
@@ -17,7 +17,6 @@ export class Terrain50kmSystem {
       depth: -18
     };
 
-    // Bridges with guaranteed clearance for boats
     this.bridges = [
       {
         id: 'Sosnovka-North',
@@ -50,8 +49,9 @@ export class Terrain50kmSystem {
     ];
 
     this.terrainMat = new THREE.MeshStandardMaterial({
-      color: 0x3b4d2b,
-      roughness: 0.95,
+      color: 0xffffff,
+      vertexColors: true,
+      roughness: 0.94,
       flatShading: true
     });
     this.waterMat = new THREE.MeshStandardMaterial({
@@ -63,7 +63,11 @@ export class Terrain50kmSystem {
     });
     this.bridgeMat = new THREE.MeshStandardMaterial({
       color: 0x6b7068,
-      roughness: 0.8
+      roughness: 0.82
+    });
+    this.brandMat = new THREE.MeshStandardMaterial({
+      color: 0xf4c430,
+      roughness: 0.5
     });
 
     this.spawnWater();
@@ -118,12 +122,26 @@ export class Terrain50kmSystem {
     return h;
   }
 
+  isWater(x, z) {
+    return this.getHeight(x, z) < this.waterLevel + 0.5;
+  }
+
+  getBridgePillars(b) {
+    const halfCount = Math.max(1, Math.floor(b.length / (2 * b.spanGap)));
+    const pillars = [];
+    for (let i = -halfCount; i <= halfCount; i++) {
+      pillars.push(b.x + i * b.spanGap);
+    }
+    return pillars;
+  }
+
   spawnWater() {
     const geo = new THREE.PlaneGeometry(this.worldHalf * 2, this.worldHalf * 2);
     geo.rotateX(-Math.PI / 2);
     const water = new THREE.Mesh(geo, this.waterMat);
     water.position.set(0, this.waterLevel, 0);
     this.scene.add(water);
+    this.props.push(water);
   }
 
   spawnBridges() {
@@ -135,10 +153,21 @@ export class Terrain50kmSystem {
       deck.position.set(b.x, b.deckY, b.z);
       deck.userData = { isBridgeDeck: true, bridgeId: b.id };
       this.scene.add(deck);
+      this.props.push(deck);
 
-      const count = Math.floor(b.length / b.spanGap);
-      for (let i = -count / 2; i <= count / 2; i++) {
-        const px = b.x + i * b.spanGap;
+      // Subtle MSAONU ARMY bridge markers
+      for (const side of [-1, 1]) {
+        const rail = new THREE.Mesh(
+          new THREE.BoxGeometry(b.length * 0.9, 0.7, 0.6),
+          this.brandMat
+        );
+        rail.position.set(b.x, b.deckY + 2.3, b.z + side * (b.width * 0.46));
+        this.scene.add(rail);
+        this.props.push(rail);
+      }
+
+      const pillars = this.getBridgePillars(b);
+      for (const px of pillars) {
         const pillarH = b.deckY - this.river.depth;
         const pillar = new THREE.Mesh(
           new THREE.CylinderGeometry(b.pillarRadius, b.pillarRadius * 1.15, pillarH, 10),
@@ -147,6 +176,7 @@ export class Terrain50kmSystem {
         pillar.position.set(px, this.river.depth + pillarH / 2, b.z);
         pillar.userData = { isBridgePillar: true, bridgeId: b.id };
         this.scene.add(pillar);
+        this.props.push(pillar);
       }
     }
   }
@@ -157,9 +187,8 @@ export class Terrain50kmSystem {
       const inX = Math.abs(boatPos.x - b.x) <= b.length * 0.5;
       if (!inX || !inZ) continue;
 
-      const count = Math.floor(b.length / b.spanGap);
-      for (let i = -count / 2; i <= count / 2; i++) {
-        const px = b.x + i * b.spanGap;
+      const pillars = this.getBridgePillars(b);
+      for (const px of pillars) {
         if (Math.abs(boatPos.x - px) < b.pillarRadius + boatRadius) {
           return { allowed: false, reason: 'PILLAR_HIT' };
         }
@@ -177,14 +206,28 @@ export class Terrain50kmSystem {
     const geo = new THREE.PlaneGeometry(this.chunkSize, this.chunkSize, this.segments, this.segments);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
     const ox = cx * this.chunkSize;
     const oz = cz * this.chunkSize;
+    const col = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
       const wx = pos.getX(i) + ox;
       const wz = pos.getZ(i) + oz;
-      pos.setY(i, this.getHeight(wx, wz));
+      const h = this.getHeight(wx, wz);
+      pos.setY(i, h);
+
+      if (h < this.waterLevel + 1.2) col.setHex(0x8c7a5b);
+      else if (h < 35) col.setHex(0x3f542c);
+      else if (h < 95) col.setHex(0x526137);
+      else col.setHex(0x74776b);
+
+      colors[i * 3] = col.r;
+      colors[i * 3 + 1] = col.g;
+      colors[i * 3 + 2] = col.b;
     }
+
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
 
     const mesh = new THREE.Mesh(geo, this.terrainMat);
@@ -193,6 +236,7 @@ export class Terrain50kmSystem {
   }
 
   update(playerPos) {
+    if (!playerPos) return;
     const px = THREE.MathUtils.clamp(playerPos.x, -this.worldHalf, this.worldHalf);
     const pz = THREE.MathUtils.clamp(playerPos.z, -this.worldHalf, this.worldHalf);
     const cx = Math.round(px / this.chunkSize);
@@ -220,5 +264,18 @@ export class Terrain50kmSystem {
         this.chunks.delete(key);
       }
     }
+  }
+
+  dispose() {
+    for (const chunk of this.chunks.values()) {
+      this.scene.remove(chunk);
+      chunk.geometry.dispose();
+    }
+    this.chunks.clear();
+    for (const obj of this.props) {
+      this.scene.remove(obj);
+      obj.geometry?.dispose();
+    }
+    this.props = [];
   }
 }
