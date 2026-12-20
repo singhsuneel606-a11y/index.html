@@ -3,19 +3,31 @@ export class BgmiDetailLayer {
     this.scene = scene;
     this.terrain = terrainSystem;
     this.seed = options.seed ?? 606;
+    this.propCount = options.propCount ?? 2200;
+
+    const bridgeDeckY = this.terrain?.bridges?.[0]?.deckY ?? 24;
+    const h = (x, z) => (this.terrain?.getHeight ? this.terrain.getHeight(x, z) : 14);
 
     this.roadCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-22000, 16, -9500),
-      new THREE.Vector3(-9000, 18, -9500),
-      new THREE.Vector3(0, 24, -9500),
-      new THREE.Vector3(10500, 19, -9200),
-      new THREE.Vector3(22000, 16, -7000)
+      new THREE.Vector3(-18000, h(-18000, -9500) + 0.8, -9500),
+      new THREE.Vector3(-7500, h(-7500, -9500) + 0.8, -9500),
+      new THREE.Vector3(0, bridgeDeckY + 2.2, -9500),
+      new THREE.Vector3(8500, h(8500, -9200) + 0.8, -9200),
+      new THREE.Vector3(18000, h(18000, -7000) + 0.8, -7000)
     ]);
 
     this.roadMesh = null;
     this.propInstances = null;
+    this.compoundsGroup = null;
+
     this.buildRoadRibbon();
-    this.buildCoverInstances(options.propCount ?? 4000);
+    this.buildCoverInstances(this.propCount);
+    this.buildPoiCompounds();
+  }
+
+  seededRand(i) {
+    const x = Math.sin(i * 12.9898 + this.seed * 78.233) * 43758.5453;
+    return x - Math.floor(x);
   }
 
   sampleRoadInfluence(x, z) {
@@ -36,7 +48,7 @@ export class BgmiDetailLayer {
 
     const dist = Math.sqrt(minDistSq);
     const roadWidth = 34;
-    const blendWidth = 90;
+    const blendWidth = 95;
     if (dist >= blendWidth) return { weight: 0, y: roadY };
     if (dist <= roadWidth) return { weight: 1, y: roadY };
 
@@ -45,7 +57,7 @@ export class BgmiDetailLayer {
   }
 
   buildRoadRibbon() {
-    const pts = this.roadCurve.getSpacedPoints(260);
+    const pts = this.roadCurve.getSpacedPoints(240);
     const halfW = 16;
     const positions = [];
     const indices = [];
@@ -59,10 +71,9 @@ export class BgmiDetailLayer {
 
       const left = curr.clone().addScaledVector(side, -halfW);
       const right = curr.clone().addScaledVector(side, halfW);
-      const yOffset = 0.6;
 
-      positions.push(left.x, left.y + yOffset, left.z);
-      positions.push(right.x, right.y + yOffset, right.z);
+      positions.push(left.x, left.y, left.z);
+      positions.push(right.x, right.y, right.z);
 
       if (i < pts.length - 1) {
         const a = i * 2;
@@ -90,30 +101,87 @@ export class BgmiDetailLayer {
 
   buildCoverInstances(count) {
     const geo = new THREE.DodecahedronGeometry(4.5, 0);
-    const mat = new THREE.MeshStandardMaterial({ color: 0x6f7368, roughness: 0.95 });
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true });
     const mesh = new THREE.InstancedMesh(geo, mat, count);
     const dummy = new THREE.Object3D();
+    const color = new THREE.Color();
+    const span = (this.terrain.worldHalf || 25000) * 0.85;
 
     let placed = 0;
-    for (let i = 0; i < count * 2 && placed < count; i++) {
-      const rx = (Math.sin(i * 91.7 + this.seed) * 0.5) * this.terrain.worldHalf * 1.6;
-      const rz = (Math.cos(i * 47.3 + this.seed) * 0.5) * this.terrain.worldHalf * 1.6;
+    for (let i = 0; i < count * 3 && placed < count; i++) {
+      const rx = (this.seededRand(i * 2 + 1) * 2 - 1) * span;
+      const rz = (this.seededRand(i * 2 + 2) * 2 - 1) * span;
       const h = this.terrain.getHeight(rx, rz);
 
-      if (h < this.terrain.waterLevel + 1.5) continue;
+      if (h < (this.terrain.waterLevel ?? 0) + 1.5) continue;
       if (this.sampleRoadInfluence(rx, rz).weight > 0.2) continue;
 
-      dummy.position.set(rx, h + 1.5, rz);
-      dummy.rotation.set(0, (i * 1.37) % (Math.PI * 2), 0);
-      const s = 0.7 + ((i * 19) % 10) * 0.18;
-      dummy.scale.set(s, s * 0.8, s);
+      dummy.position.set(rx, h + 1.4, rz);
+      dummy.rotation.set(0, this.seededRand(i * 3) * Math.PI * 2, 0);
+      const s = 0.65 + this.seededRand(i * 5) * 1.45;
+      dummy.scale.set(s, s * 0.78, s);
       dummy.updateMatrix();
-      mesh.setMatrixAt(placed++, dummy.matrix);
+      mesh.setMatrixAt(placed, dummy.matrix);
+
+      color.setHex(placed % 3 === 0 ? 0x5c6452 : placed % 3 === 1 ? 0x76786a : 0x4b583b);
+      mesh.setColorAt(placed, color);
+      placed++;
     }
 
     mesh.count = placed;
     mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     this.propInstances = mesh;
     this.scene.add(mesh);
+  }
+
+  buildPoiCompounds() {
+    const pois = this.terrain?.pois || [];
+    if (!pois.length) return;
+
+    const group = new THREE.Group();
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x8f826b, roughness: 0.9 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x3b4828, roughness: 0.85 });
+
+    for (const poi of pois) {
+      const y = Math.max(1, this.terrain.getHeight(poi.x, poi.z));
+      const offsets = [
+        [-45, -35, 28, 12, 20],
+        [52, -22, 22, 10, 24],
+        [0, 58, 34, 8, 18]
+      ];
+      for (const [dx, dz, w, h, d] of offsets) {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+        wall.position.set(poi.x + dx, y + h * 0.5, poi.z + dz);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 2, 1.8, d + 2), roofMat);
+        roof.position.set(poi.x + dx, y + h + 0.9, poi.z + dz);
+        group.add(wall, roof);
+      }
+    }
+
+    this.compoundsGroup = group;
+    this.scene.add(group);
+  }
+
+  dispose() {
+    if (this.roadMesh) {
+      this.scene.remove(this.roadMesh);
+      this.roadMesh.geometry?.dispose();
+      this.roadMesh.material?.dispose();
+      this.roadMesh = null;
+    }
+    if (this.propInstances) {
+      this.scene.remove(this.propInstances);
+      this.propInstances.geometry?.dispose();
+      this.propInstances.material?.dispose();
+      this.propInstances = null;
+    }
+    if (this.compoundsGroup) {
+      this.scene.remove(this.compoundsGroup);
+      this.compoundsGroup.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+      });
+      this.compoundsGroup = null;
+    }
   }
 }
