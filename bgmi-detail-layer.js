@@ -1,9 +1,10 @@
+// bgmi-detail-layer.js — MSAONU ARMY 3D (Fast Road Lookup + Safe Dispose)
 export class BgmiDetailLayer {
   constructor(scene, terrainSystem, options = {}) {
     this.scene = scene;
     this.terrain = terrainSystem;
     this.seed = options.seed ?? 606;
-    this.propCount = options.propCount ?? 2200;
+    this.propCount = options.propCount ?? 1600;
 
     const bridgeDeckY = this.terrain?.bridges?.[0]?.deckY ?? 24;
     const h = (x, z) => (this.terrain?.getHeight ? this.terrain.getHeight(x, z) : 14);
@@ -16,6 +17,8 @@ export class BgmiDetailLayer {
       new THREE.Vector3(18000, h(18000, -7000) + 0.8, -7000)
     ]);
 
+    this._roadPts = this.roadCurve.getSpacedPoints(120);
+    this._compoundMats = [];
     this.roadMesh = null;
     this.propInstances = null;
     this.compoundsGroup = null;
@@ -31,12 +34,13 @@ export class BgmiDetailLayer {
   }
 
   sampleRoadInfluence(x, z) {
-    const samples = 120;
+    const pts = this._roadPts;
+    const h = (px, pz) => (this.terrain?.getHeight ? this.terrain.getHeight(px, pz) : 14);
     let minDistSq = Infinity;
-    let roadY = this.terrain.getHeight(x, z);
+    let roadY = h(x, z);
 
-    for (let i = 0; i <= samples; i++) {
-      const p = this.roadCurve.getPoint(i / samples);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
       const dx = p.x - x;
       const dz = p.z - z;
       const dSq = dx * dx + dz * dz;
@@ -57,7 +61,7 @@ export class BgmiDetailLayer {
   }
 
   buildRoadRibbon() {
-    const pts = this.roadCurve.getSpacedPoints(240);
+    const pts = this.roadCurve.getSpacedPoints(180);
     const halfW = 16;
     const positions = [];
     const indices = [];
@@ -66,20 +70,17 @@ export class BgmiDetailLayer {
       const curr = pts[i];
       const next = pts[Math.min(pts.length - 1, i + 1)];
       const prev = pts[Math.max(0, i - 1)];
-      const tangent = new THREE.Vector3().subVectors(next, prev).setY(0).normalize();
-      const side = new THREE.Vector3(-tangent.z, 0, tangent.x);
+      const tx = next.x - prev.x;
+      const tz = next.z - prev.z;
+      const tLen = Math.hypot(tx, tz) || 1;
+      const sx = -tz / tLen;
+      const sz = tx / tLen;
 
-      const left = curr.clone().addScaledVector(side, -halfW);
-      const right = curr.clone().addScaledVector(side, halfW);
-
-      positions.push(left.x, left.y, left.z);
-      positions.push(right.x, right.y, right.z);
+      positions.push(curr.x - sx * halfW, curr.y, curr.z - sz * halfW);
+      positions.push(curr.x + sx * halfW, curr.y, curr.z + sz * halfW);
 
       if (i < pts.length - 1) {
-        const a = i * 2;
-        const b = a + 1;
-        const c = a + 2;
-        const d = a + 3;
+        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
         indices.push(a, c, b, b, c, d);
       }
     }
@@ -96,6 +97,7 @@ export class BgmiDetailLayer {
     });
 
     this.roadMesh = new THREE.Mesh(geo, mat);
+    this.roadMesh.receiveShadow = false;
     this.scene.add(this.roadMesh);
   }
 
@@ -105,15 +107,16 @@ export class BgmiDetailLayer {
     const mesh = new THREE.InstancedMesh(geo, mat, count);
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
-    const span = (this.terrain.worldHalf || 25000) * 0.85;
+    const span = (this.terrain?.worldHalf || 25000) * 0.85;
+    const waterY = (this.terrain?.waterLevel ?? 0) + 1.5;
 
     let placed = 0;
-    for (let i = 0; i < count * 3 && placed < count; i++) {
+    for (let i = 0; i < count * 2.5 && placed < count; i++) {
       const rx = (this.seededRand(i * 2 + 1) * 2 - 1) * span;
       const rz = (this.seededRand(i * 2 + 2) * 2 - 1) * span;
-      const h = this.terrain.getHeight(rx, rz);
+      const h = this.terrain?.getHeight ? this.terrain.getHeight(rx, rz) : 14;
 
-      if (h < (this.terrain.waterLevel ?? 0) + 1.5) continue;
+      if (h < waterY) continue;
       if (this.sampleRoadInfluence(rx, rz).weight > 0.2) continue;
 
       dummy.position.set(rx, h + 1.4, rz);
@@ -129,6 +132,7 @@ export class BgmiDetailLayer {
     }
 
     mesh.count = placed;
+    mesh.receiveShadow = false;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     this.propInstances = mesh;
@@ -142,19 +146,27 @@ export class BgmiDetailLayer {
     const group = new THREE.Group();
     const wallMat = new THREE.MeshStandardMaterial({ color: 0x8f826b, roughness: 0.9 });
     const roofMat = new THREE.MeshStandardMaterial({ color: 0x3b4828, roughness: 0.85 });
+    this._compoundMats.push(wallMat, roofMat);
+
+    const offsets = [
+      [-45, -35, 28, 12, 20],
+      [52, -22, 22, 10, 24],
+      [0, 58, 34, 8, 18]
+    ];
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    this._compoundGeos = [unitBox];
 
     for (const poi of pois) {
-      const y = Math.max(1, this.terrain.getHeight(poi.x, poi.z));
-      const offsets = [
-        [-45, -35, 28, 12, 20],
-        [52, -22, 22, 10, 24],
-        [0, 58, 34, 8, 18]
-      ];
+      const y = Math.max(1, this.terrain?.getHeight ? this.terrain.getHeight(poi.x, poi.z) : 14);
       for (const [dx, dz, w, h, d] of offsets) {
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+        const wall = new THREE.Mesh(unitBox, wallMat);
+        wall.scale.set(w, h, d);
         wall.position.set(poi.x + dx, y + h * 0.5, poi.z + dz);
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 2, 1.8, d + 2), roofMat);
+
+        const roof = new THREE.Mesh(unitBox, roofMat);
+        roof.scale.set(w + 2, 1.8, d + 2);
         roof.position.set(poi.x + dx, y + h + 0.9, poi.z + dz);
+
         group.add(wall, roof);
       }
     }
@@ -178,10 +190,17 @@ export class BgmiDetailLayer {
     }
     if (this.compoundsGroup) {
       this.scene.remove(this.compoundsGroup);
-      this.compoundsGroup.traverse((obj) => {
-        if (obj.geometry) obj.geometry.dispose();
-      });
       this.compoundsGroup = null;
+    }
+    if (this._compoundGeos) {
+      this._compoundGeos.forEach((g) => g.dispose());
+      this._compoundGeos = null;
+    }
+    if (this._compoundMats.length) {
+      this._compoundMats.forEach((m) => m.dispose());
+      this._compoundMats = [];
     }
   }
 }
+
+export default BgmiDetailLayer;
