@@ -233,7 +233,7 @@ export class RealGameplaySystem {
     let t = null, tdSq = 1e18;
     for (let i = 0; i < ents.length; i++) {
       const e = ents[i];
-      if (!e.alive || e === b || e.team === b.team) continue;
+      if (!e.alive || e === b || e.team === b.team || e.dropping) continue;
       const dx = e.x - b.x, dz = e.z - b.z, dSq = dx * dx + dz * dz;
       if (dSq < tdSq) { tdSq = dSq; t = e; }
     }
@@ -246,8 +246,8 @@ export class RealGameplaySystem {
       else if (td < 40) { mx = -dx; mz = -dz; sp = 16; }
       else { const s = (b.strafe = b.strafe || (Math.random() < 0.5 ? 1 : -1)); mx = -dz * s; mz = dx * s; sp = 11; }
       if (b.cd <= 0 && td < 200 && !(!t.bot && opt.isPlayerProtected)) {
-        b.cd = 0.4 + Math.random() * 0.5;
-        if (Math.random() < Math.max(0.12, 0.65 - td / 380) && onShoot) onShoot(b, t);
+        b.cd = 0.3 + Math.random() * 0.4;
+        if (onShoot) onShoot(b, t);
         shot = true;
       }
     } else {
@@ -259,7 +259,7 @@ export class RealGameplaySystem {
     const nx = Math.max(-worldHalf + 80, Math.min(worldHalf - 80, b.x + mx / l * sp * dt));
     const nz = Math.max(-worldHalf + 80, Math.min(worldHalf - 80, b.z + mz / l * sp * dt));
     if (this.terrain && this.terrain.isWater && this.terrain.isWater(nx, nz)) b.wa = (b.wa || 0) + 2;
-    else { b.x = nx; b.z = nz; }
+    else { b.x = nx; b.z = nz; if (opt.collide) opt.collide(b); }
     b.y = this._gy(b.x, b.z);
     if (b.mesh && b.mesh.visible) {
       b.mesh.position.set(b.x, b.y, b.z);
