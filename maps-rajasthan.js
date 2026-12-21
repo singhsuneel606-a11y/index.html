@@ -6,7 +6,7 @@ export const RAJASTHAN_MAPS = [
   {
     id: 'marwar', name: 'Marwar Frontier', subtitle: 'Desert Forts, Sand Dunes & Highways', seed: 606,
     sky: 0xe3a857, fog: 0xdca362, fogDens: 0.00058, sun: 0xffdca0, groundTint: 0x8d6e47,
-    riverCenter: 0, riverHalfWidth: 920, zone: { x: 0, z: -9500, r: 12500 }, spawn: { x: -1200, z: -9500 },
+    riverCenter: 6000, riverHalfWidth: 920, zone: { x: 0, z: -9500, r: 12500 }, spawn: { x: -1200, z: -9500 },
     pois: [
       { name: 'Amer Fort Yard', x: -1200, z: -9500, type: 'fort' },
       { name: 'Hawa Mahal Chowk', x: 0, z: -9500, type: 'town' },
@@ -19,7 +19,7 @@ export const RAJASTHAN_MAPS = [
   {
     id: 'aravalli', name: 'Aravalli Sector', subtitle: 'Hill Ridges, Lakes & Tactical Bridges', seed: 909,
     sky: 0x76b3d6, fog: 0xaec8d8, fogDens: 0.00052, sun: 0xfff3d6, groundTint: 0x4f6139,
-    riverCenter: 1800, riverHalfWidth: 980, zone: { x: 1800, z: 2000, r: 13000 }, spawn: { x: -3200, z: 2000 },
+    riverCenter: 4500, riverHalfWidth: 980, zone: { x: 1800, z: 2000, r: 13000 }, spawn: { x: -3200, z: 2000 },
     pois: [
       { name: 'Mehrangarh Ridge', x: -3200, z: 2000, type: 'fort' },
       { name: 'Udaipur Lakefront', x: 1800, z: 2000, type: 'lake' },
@@ -151,147 +151,4 @@ const BUILD = {
     [-5, 0, 5].forEach((x) => DM(g, 1.6, C.cream, x, y0 + 0.6, 0));
     banner(g, C, 0, y0 + 1.5, 0, 10);
     B(g, 5, 22, 5, C.pink, 24, 12.2, 0);
-    CN(g, 4.2, 6, C.cream, 24, 26.2, 0, 4, Math.PI / 4);
-    return [[-9, 0, 6.5], [0, 0, 6.5], [9, 0, 6.5], [24, 0, 4]];
-  },
-  desert(g, C) {
-    B(g, 56, 4, 34, C.golds, 0, -0.8, 0);
-    B(g, 36, 14, 20, C.golds, 0, 8.2, 0);
-    for (let i = -5; i <= 5; i++) B(g, 2, 2, 2, C.golds, i * 3.2, 16.2, 9);
-    sign(g, C, 20, 5, 0, 8.2, 10.05);
-    [[-20, 4], [20, 4], [0, -13]].forEach(([x, z]) => { CY(g, 5.5, 6.2, 22, C.golds, x, 12.2, z); CN(g, 6.8, 6, C.rust, x, 26.2, z); });
-    banner(g, C, 0, 15.2, -4, 12);
-    return [[-12, 0, 10], [0, 0, 10], [12, 0, 10], [-20, 4, 6.5], [20, 4, 6.5], [0, -13, 6.5]];
-  },
-  river(g, C) {
-    B(g, 50, 3, 40, C.cream, 0, -0.5, -8);
-    for (let i = 0; i < 4; i++) { const h = 0.9 * (i + 1); B(g, 40, h, 5, C.cream, 0, 1 + h / 2, 8 - i * 5); }
-    B(g, 16, 3, 16, C.cream, 0, 2.5, -18);
-    B(g, 9, 9, 9, C.white, 0, 8.5, -18);
-    B(g, 7, 4, 7, C.white, 0, 15, -18); B(g, 5, 4, 5, C.white, 0, 19, -18); B(g, 3, 3, 3, C.white, 0, 22.5, -18);
-    CN(g, 2, 4, C.white, 0, 26, -18, 8);
-    const k = new THREE.Mesh(new THREE.SphereGeometry(0.8, 8, 6), C.gold); k.position.set(0, 28.3, -18); g.add(k);
-    banner(g, C, 0, 28.8, -18, 9);
-    sign(g, C, 11, 2.75, 0, 2.5, -9.95);
-    [-20, 20].forEach((x) => {
-      [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]].forEach(([px, pz]) => CY(g, 0.6, 0.6, 7, C.cream, x + px, 4.5, -22 + pz, 8));
-      DM(g, 4, C.cream, x, 8, -22);
-    });
-    return [[0, -18, 9], [-20, -22, 3.5], [20, -22, 3.5]];
-  },
-  depot(g, C) {
-    B(g, 90, 3, 50, C.conc, 0, -0.5, -4);
-    B(g, 30, 10, 16, C.steel, 0, 6.2, -16);
-    B(g, 32, 0.5, 9, C.steelD, 0, 11.6, -20.2).rotation.x = -0.3;
-    B(g, 32, 0.5, 9, C.steelD, 0, 11.6, -11.8).rotation.x = 0.3;
-    sign(g, C, 16, 4, 0, 6.2, -7.95);
-    banner(g, C, 0, 13, -16, 10);
-    [[-24, 4], [24, 4]].forEach(([x, z], i) => {
-      container(g, C, x - 2, 3.2, z, 0, i ? 0x1d4ed8 : 0xb91c1c);
-      container(g, C, x + 2, 3.2, z + 5, 0, 0x4b5320);
-      container(g, C, x, 7.6, z + 2, 0, i ? 0xb45309 : 0x0f766e);
-    });
-    [[36, -20], [36, -8]].forEach(([x, z]) => CY(g, 5, 5, 9, C.white, x, 5.5, z, 16));
-    return [[-10, -16, 9], [0, -16, 9], [10, -16, 9], [-24, 6, 8], [24, 6, 8], [36, -20, 6], [36, -8, 6]];
-  },
-  base(g, C) {
-    B(g, 70, 3, 60, C.conc, 0, -0.5, 0);
-    B(g, 30, 9, 30, C.steel, -12, 5.5, -14);
-    B(g, 32, 0.5, 16, C.steelD, -12, 11.3, -21.5).rotation.x = -0.3;
-    B(g, 32, 0.5, 16, C.steelD, -12, 11.3, -6.5).rotation.x = 0.3;
-    sign(g, C, 20, 5, -12, 5.5, 1.05);
-    banner(g, C, -12, 12.5, -14, 10);
-    B(g, 5, 20, 5, C.conc, 26, 11, -6); B(g, 9, 4, 9, C.glass, 26, 23, -6); B(g, 10, 0.6, 10, C.steel, 26, 25.3, -6);
-    banner(g, C, 26, 25.6, -6, 10);
-    CY(g, 0.15, 0.15, 9, C.steelD, 30, 5.5, 18, 6);
-    CN(g, 1.2, 4, C.orange, 31.8, 9.5, 18, 8).rotation.z = -Math.PI / 2;
-    return [[-22, -22, 9], [-12, -22, 9], [-2, -22, 9], [-22, -7, 9], [-12, -7, 9], [-2, -7, 9], [26, -6, 4]];
-  }
-};
-const CAMELS = {
-  desert: [[34, 14, 0.6], [40, 9, 0.2], [30, 19, 1.1]],
-  town: [[-26, 14, -0.4], [-31, 10, 0.1]],
-  river: [[30, 12, 0.5], [35, 8, 0.9]]
-};
-const ALIAS = { lake: 'river', bridge: 'depot', ridge: 'fort' };
-function inferType(name) {
-  const n = (name || '').toLowerCase();
-  if (/fort|ridge|garh/.test(n)) return 'fort';
-  if (/mahal|chowk|town/.test(n)) return 'town';
-  if (/dune|desert|jaisalmer/.test(n)) return 'desert';
-  if (/ghat|river|lake/.test(n)) return 'river';
-  if (/air|base|camp|outpost/.test(n)) return 'base';
-  return 'depot';
-}
-
-export function buildPoiLandmarks(scene, mapCfg, getHeight) {
-  const group = new THREE.Group(), colliders = [];
-  const brandTex = makeBrandTexture('MSAONU ARMY'), winTex = makeWindowTexture();
-  const C = {
-    sand: M(0xc58f55), golds: M(0xd9a757), pink: M(0xe0958a), cream: M(0xf3ead7), white: M(0xf6f2e8),
-    gold: M(0xf4c430, { metalness: 0.5, roughness: 0.4 }), rust: M(0x8a4b22), red: M(0x9a3412), orange: M(0xea580c),
-    steel: M(0x8b9096, { metalness: 0.4 }), steelD: M(0x5d6268, { metalness: 0.4 }), conc: M(0x8d9096),
-    glass: M(0x2b4a63, { metalness: 0.8, roughness: 0.15 }), camel: M(0xc79a5b),
-    brandMat: new THREE.MeshBasicMaterial({ map: brandTex }),
-    bannerMat: new THREE.MeshBasicMaterial({ map: brandTex, side: THREE.DoubleSide }),
-    winMat: new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.9 }),
-    _extraMats: []
-  };
-  const sharedMats = new Set(Object.values(C).filter((v) => v && v.isMaterial));
-  const labelCache = new Map();
-
-  mapCfg.pois.forEach((poi, pi) => {
-    const raw = poi.type || inferType(poi.name), type = ALIAS[raw] || raw;
-    const ang = Math.PI / 4 + 0.4 * pi, R = 125;
-    const ax = poi.x + Math.cos(ang) * R, az = poi.z + Math.sin(ang) * R;
-    const ry = Math.atan2(poi.x - ax, poi.z - az);
-    const lg = new THREE.Group();
-    lg.position.set(ax, Math.max(1, getHeight(ax, az)), az);
-    lg.rotation.y = ry;
-    const cols = (BUILD[type] || BUILD.depot)(lg, C);
-    const cs = Math.cos(ry), sn = Math.sin(ry);
-    cols.forEach(([x, z, r]) => colliders.push({ x: ax + x * cs + z * sn, z: az - x * sn + z * cs, r }));
-    (CAMELS[type] || []).forEach(([x, z, a]) => camel(lg, C, x, z, a));
-    group.add(lg);
-
-    if (!labelCache.has(poi.name)) {
-      const cv = document.createElement('canvas');
-      cv.width = 512; cv.height = 96;
-      const c = cv.getContext('2d');
-      c.fillStyle = 'rgba(15, 20, 12, 0.82)'; c.fillRect(0, 12, 512, 72);
-      c.strokeStyle = '#f4c430'; c.lineWidth = 4; c.strokeRect(4, 12, 504, 72);
-      c.fillStyle = '#fff4c2'; c.font = '800 34px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(poi.name.toUpperCase(), 256, 49);
-      const tex = new THREE.CanvasTexture(cv);
-      tex.needsUpdate = true;
-      labelCache.set(poi.name, new THREE.SpriteMaterial({ map: tex, transparent: true }));
-    }
-    const sprite = new THREE.Sprite(labelCache.get(poi.name));
-    sprite.position.set(poi.x, Math.max(1, getHeight(poi.x, poi.z)) + 48, poi.z);
-    sprite.scale.set(140, 26, 1);
-    group.add(sprite);
-  });
-
-  scene.add(group);
-  return {
-    group,
-    colliders,
-    dispose() {
-      scene.remove(group);
-      const disposedGeos = new Set();
-      group.traverse((o) => {
-        if (o.geometry && !disposedGeos.has(o.geometry)) {
-          disposedGeos.add(o.geometry);
-          o.geometry.dispose();
-        }
-      });
-      sharedMats.forEach((m) => m.dispose());
-      C._extraMats.forEach((m) => m.dispose());
-      labelCache.forEach((mat) => { if (mat.map) mat.map.dispose(); mat.dispose(); });
-      labelCache.clear();
-      brandTex.dispose(); winTex.dispose();
-    }
-  };
-}
-
-export default RAJASTHAN_MAPS;
+    CN(g, 4.2, 6, C.cream, 24, 2
