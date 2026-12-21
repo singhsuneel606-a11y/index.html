@@ -1,4 +1,4 @@
-// terrain-50km.js — MSAONU ARMY 3D (Single Class + Safe Chunk Streaming)
+// terrain-50km.js — MSAONU ARMY 3D (Safe Chunk Streaming + Default Export)
 export class Terrain50kmSystem {
   constructor(scene, options = {}) {
     this.scene = scene;
