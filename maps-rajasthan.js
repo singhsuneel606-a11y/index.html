@@ -1,7 +1,6 @@
-// maps-rajasthan.js — MSAONU ARMY 3D (Updated v2)
+// maps-rajasthan.js — MSAONU ARMY 3D (Updated v3 - Safe Dispose)
 // Uses the global THREE (r128).
 // Exports: RAJASTHAN_MAPS, makeLootSymbolTexture(code, bg, fg), buildPoiLandmarks(scene, mapCfg, getHeight)
-// buildPoiLandmarks returns { group, colliders, dispose } — colliders are [{x, z, r}] for index.html obstacles.
 
 export const RAJASTHAN_MAPS = [
   {
@@ -32,7 +31,6 @@ export const RAJASTHAN_MAPS = [
   }
 ];
 
-// ---------- Loot icons (vector, BGMI-style) ----------
 export function makeLootSymbolTexture(code, bg = '#162012', fg = '#f4c430') {
   const cv = document.createElement('canvas');
   cv.width = 128; cv.height = 128;
@@ -62,7 +60,6 @@ export function makeLootSymbolTexture(code, bg = '#162012', fg = '#f4c430') {
   return tex;
 }
 
-// ---------- Small build helpers ----------
 const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.9 }, o));
 const B = (g, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
 const CY = (g, rt, rb, h, m, x, y, z, s = 12) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s), m); o.position.set(x, y, z); g.add(o); return o; };
@@ -118,8 +115,10 @@ function camel(g, C, x, z, ry) {
 }
 function container(g, C, x, y, z, ry, color) {
   const c = new THREE.Group(); c.position.set(x, y, z); c.rotation.y = ry; g.add(c);
-  B(c, 12, 4.4, 4.4, M(color), 0, 0, 0);
-  const a = sign(c, C, 8, 2, 0, 0, 2.22);
+  const cm = M(color);
+  C._extraMats.push(cm);
+  B(c, 12, 4.4, 4.4, cm, 0, 0, 0);
+  sign(c, C, 8, 2, 0, 0, 2.22);
   const b = sign(c, C, 8, 2, 0, 0, -2.22); b.rotation.y = Math.PI;
 }
 
@@ -235,8 +234,10 @@ export function buildPoiLandmarks(scene, mapCfg, getHeight) {
     glass: M(0x2b4a63, { metalness: 0.8, roughness: 0.15 }), camel: M(0xc79a5b),
     brandMat: new THREE.MeshBasicMaterial({ map: brandTex }),
     bannerMat: new THREE.MeshBasicMaterial({ map: brandTex, side: THREE.DoubleSide }),
-    winMat: new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.9 })
+    winMat: new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.9 }),
+    _extraMats: []
   };
+  const sharedMats = new Set(Object.values(C).filter((v) => v && v.isMaterial));
   const labelCache = new Map();
 
   mapCfg.pois.forEach((poi, pi) => {
@@ -277,16 +278,20 @@ export function buildPoiLandmarks(scene, mapCfg, getHeight) {
     colliders,
     dispose() {
       scene.remove(group);
+      const disposedGeos = new Set();
       group.traverse((o) => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material && !labelCache.has(o.material.name)) {
-          if (o.material.map) o.material.map.dispose();
-          o.material.dispose();
+        if (o.geometry && !disposedGeos.has(o.geometry)) {
+          disposedGeos.add(o.geometry);
+          o.geometry.dispose();
         }
       });
+      sharedMats.forEach((m) => m.dispose());
+      C._extraMats.forEach((m) => m.dispose());
       labelCache.forEach((mat) => { if (mat.map) mat.map.dispose(); mat.dispose(); });
       labelCache.clear();
       brandTex.dispose(); winTex.dispose();
     }
   };
 }
+
+export default RAJASTHAN_MAPS;
