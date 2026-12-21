@@ -2,7 +2,7 @@
   "id": "./",
   "name": "MSAONU ARMY 3D",
   "short_name": "MSAONU ARMY",
-  "description": "4x4 KM Tactical Battle Royale game with 3D customization, vehicles, and squad voice chat.",
+  "description": "MSAONU ARMY 3D - Rajasthan tactical battle royale: plane drop, shrinking zone, squads, vehicles, airdrops.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
@@ -12,17 +12,8 @@
   "lang": "en",
   "dir": "ltr",
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "2048x2048",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "2048x2048",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
