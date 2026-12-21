@@ -1,4 +1,4 @@
-// combat-vehicles-world.js — MSAONU ARMY 3D (Updated v2)
+// combat-vehicles-world.js — MSAONU ARMY 3D (Updated v3 - Perf + Safe Dispose)
 // Uses the global THREE (r128). Exports CombatVehiclesWorldSystem.
 // API: brandTexture, createBrandedVehicleMesh, brandVehicle, makeBrandPlane,
 // populateRealWorldProps, propColliders, spawnBulletTracer, spawnImpactSparks,
@@ -45,8 +45,15 @@ export class CombatVehiclesWorldSystem {
     this._tracerGeo = new THREE.BoxGeometry(1, 1, 1);
     this._sparkGeo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
     this._ballGeo = new THREE.SphereGeometry(1, 10, 8);
-    this._ringGeo = new THREE.RingGeometry(0.82, 1, 32);
+    this._ringGeo = new THREE.RingGeometry(0.82, 1, 24);
+    this._brandPlaneGeo = new THREE.PlaneGeometry(1, 1);
     this._sparkMat = null;
+    this._upVec = new THREE.Vector3(0, 0, 1);
+    this._tmpDir = new THREE.Vector3();
+    this._tmpMid = new THREE.Vector3();
+    this._sharedGeos = new Set([
+      this._tracerGeo, this._sparkGeo, this._ballGeo, this._ringGeo, this._brandPlaneGeo
+    ]);
   }
 
   _gy(x, z) {
@@ -55,18 +62,20 @@ export class CombatVehiclesWorldSystem {
 
   // ---------- Branding ----------
   makeBrandPlane(w, h) {
-    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), this._brandMat);
+    const m = new THREE.Mesh(this._brandPlaneGeo, this._brandMat);
+    m.scale.set(w, h, 1);
+    return m;
   }
 
   brandVehicle(g, type) {
     const C = {
-      car: [2.13, 1.6, 0, 3.6, 0.9],
-      buggy: [1.72, 1.65, 0, 3.0, 0.75],
-      bike: [0.43, 2.5, 0.7, 1.4, 0.35],
-      scooter: [0.43, 2.5, 0.7, 1.4, 0.35],
-      jet: [0.97, 2.2, -0.5, 3.6, 0.9],
-      heli: [1.93, 2.9, 0, 3, 0.75],
-      boat: [1.83, 0.8, -0.5, 4, 1]
+      car: [2.18, 1.65, 0, 3.6, 0.9],
+      buggy: [1.78, 1.85, 0, 3.0, 0.75],
+      bike: [0.44, 2.5, 0.7, 1.4, 0.35],
+      scooter: [0.44, 2.5, 0.7, 1.4, 0.35],
+      jet: [0.98, 2.2, -0.5, 3.6, 0.9],
+      heli: [1.82, 3.0, 0.3, 3.0, 0.75],
+      boat: [2.03, 0.85, -0.5, 4.0, 1.0]
     }[type];
     if (!C) return g;
     const [x, y, z, w, h] = C;
@@ -96,7 +105,7 @@ export class CombatVehiclesWorldSystem {
       [[-2.2, 3], [2.2, 3], [-2.2, -3], [2.2, -3]].forEach(([x, z]) => wheel(x, r, z, r, 0.8));
       B(4.2, 1.2, 9.2, body, 0, 1.55, 0); B(3.7, 1.25, 4.3, M(0x0f1c2b), 0, 2.95, -0.9); B(3.5, 0.18, 4, body, 0, 3.62, -0.9);
     }
-    return this.brandVehicle(g, type === 'buggy' ? 'car' : type);
+    return this.brandVehicle(g, type);
   }
 
   // ---------- Effects ----------
@@ -108,7 +117,7 @@ export class CombatVehiclesWorldSystem {
     mesh.frustumCulled = false;
     this.group.add(mesh);
     this.parts.push(p);
-    if (this.parts.length > 260) this._rmPart(0);
+    if (this.parts.length > 180) this._rmPart(0);
   }
   _sparks(p, n, spread, up) {
     if (!this._sparkMat) this._sparkMat = new THREE.MeshBasicMaterial({ color: 0xffc14d, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
@@ -120,10 +129,10 @@ export class CombatVehiclesWorldSystem {
   }
 
   spawnBulletTracer(from, to, color = 0xffe066, suppressed = false) {
-    const dir = new THREE.Vector3().subVectors(to, from);
-    const dist = dir.length();
+    this._tmpDir.subVectors(to, from);
+    const dist = this._tmpDir.length();
     if (dist < 0.5) return;
-    dir.divideScalar(dist);
+    const dir = this._tmpDir.clone().divideScalar(dist);
     const c = suppressed ? 0xa3e635 : color;
     let mat = this._tracerMats.get(c);
     if (!mat) {
@@ -132,14 +141,14 @@ export class CombatVehiclesWorldSystem {
     }
     const m = new THREE.Mesh(this._tracerGeo, mat);
     m.frustumCulled = false;
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+    m.quaternion.setFromUnitVectors(this._upVec, dir);
     this.group.add(m);
     this.tracers.push({ m, from: from.clone(), dir, dist, t: 0, len: Math.min(suppressed ? 8 : 16, dist) });
-    if (this.tracers.length > 70) this._rmTracer(0);
+    if (this.tracers.length > 50) this._rmTracer(0);
   }
 
   spawnImpactSparks(p) {
-    this._sparks(p, 7, 14, 10);
+    this._sparks(p, 6, 14, 10);
     const dm = new THREE.MeshBasicMaterial({ color: 0xc9a46a, transparent: true, opacity: 0.45, depthWrite: false });
     const d = new THREE.Mesh(this._ballGeo, dm);
     d.position.copy(p); d.scale.setScalar(0.6);
@@ -155,20 +164,19 @@ export class CombatVehiclesWorldSystem {
     const core = new THREE.Mesh(this._ballGeo, mk(0xfff1b0, 0.95, true));
     core.position.copy(c); core.scale.setScalar(1.2);
     this._part(core, new THREE.Vector3(), 0.25, { grow: radius * 0.15 / 0.25, fade: true, own: true });
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 6; i++) {
       const s = new THREE.Mesh(this._ballGeo, mk(0x3a3a3a, 0.55, false));
       s.position.set(c.x + (Math.random() - 0.5) * radius * 0.3, c.y + 1, c.z + (Math.random() - 0.5) * radius * 0.3);
       s.scale.setScalar(2 + Math.random() * 2);
       this._part(s, new THREE.Vector3((Math.random() - 0.5) * 6, 6 + Math.random() * 6, (Math.random() - 0.5) * 6), 1.5 + Math.random() * 0.8, { grow: 5, fade: true, own: true });
     }
-    this._sparks(c, 20, 46, 34);
+    this._sparks(c, 14, 46, 34);
     const ring = new THREE.Mesh(this._ringGeo, mk(0xffe0a0, 0.8, true));
     ring.rotation.x = -Math.PI / 2; ring.position.set(c.x, gy + 0.4, c.z); ring.scale.setScalar(2);
     this._part(ring, new THREE.Vector3(), 0.5, { grow: radius / 0.5, fade: true, own: true });
     return true;
   }
 
-  // New: Smoke grenade volumetric cloud (auto-fades)
   spawnSmokeCloud(x, z, life = 14, radius = 18) {
     const y = this._gy(x, z) + 5;
     const mat = new THREE.MeshBasicMaterial({ color: 0xd1d5db, transparent: true, opacity: 0.68, depthWrite: false });
@@ -180,7 +188,6 @@ export class CombatVehiclesWorldSystem {
     return m;
   }
 
-  // New: Vehicle missile fire effect + callback
   fireMissileEffect(from, to, onHit) {
     if (this._missileCd > 0) return false;
     this._missileCd = 1.4;
@@ -202,7 +209,8 @@ export class CombatVehiclesWorldSystem {
       if (d < bd && (dx * fx + dz * fz) / (d || 1) > 0.25) { bd = d; best = e; }
     }
     if (best) {
-      this.spawnImpactSparks(new THREE.Vector3(best.x, best.y + 2.6, best.z));
+      this._tmpMid.set(best.x, best.y + 2.6, best.z);
+      this.spawnImpactSparks(this._tmpMid);
       cb(best, 24);
       return true;
     }
@@ -214,6 +222,7 @@ export class CombatVehiclesWorldSystem {
     const M = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 });
     const sand = M(0xc2a878), wood = M(0x8b5a2b), dark = M(0x1f2937), pole = M(0xd1d5db);
     const bagGeo = new THREE.BoxGeometry(2.2, 0.9, 1.1), crateGeo = new THREE.BoxGeometry(2.2, 2.2, 2.2), drumGeo = new THREE.CylinderGeometry(0.65, 0.65, 1.5, 10);
+    this._sharedGeos.add(bagGeo); this._sharedGeos.add(crateGeo); this._sharedGeos.add(drumGeo);
     const put = (o, x, z, y = 0, ry = 0) => { o.position.set(x, this._gy(x, z) + y, z); o.rotation.y = ry; this.group.add(o); return o; };
     const col = (x, z, r) => this.propColliders.push({ x, z, r });
 
@@ -246,15 +255,19 @@ export class CombatVehiclesWorldSystem {
     });
 
     const bb = new THREE.Group();
-    [-9, 9].forEach((x) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.7, 12, 0.7), dark); p.position.set(x, 6, 0); bb.add(p); });
-    const board = new THREE.Mesh(new THREE.BoxGeometry(22, 5.8, 0.5), dark); board.position.set(0, 10.5, 0); bb.add(board);
+    const bbPostGeo = new THREE.BoxGeometry(0.7, 12, 0.7), bbBoardGeo = new THREE.BoxGeometry(22, 5.8, 0.5);
+    this._sharedGeos.add(bbPostGeo); this._sharedGeos.add(bbBoardGeo);
+    [-9, 9].forEach((x) => { const p = new THREE.Mesh(bbPostGeo, dark); p.position.set(x, 6, 0); bb.add(p); });
+    const board = new THREE.Mesh(bbBoardGeo, dark); board.position.set(0, 10.5, 0); bb.add(board);
     const f = this.makeBrandPlane(20.8, 5.2); f.position.set(0, 10.5, 0.27); bb.add(f);
     const b = this.makeBrandPlane(20.8, 5.2); b.position.set(0, 10.5, -0.27); b.rotation.y = Math.PI; bb.add(b);
     put(bb, cx, cz + 58, 0, Math.PI);
     col(cx - 9, cz + 58, 1.3); col(cx + 9, cz + 58, 1.3);
 
     const fx = cx + 12, fz = cz + 12;
-    const fp = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 16, 8), pole);
+    const fpGeo = new THREE.CylinderGeometry(0.25, 0.3, 16, 8);
+    this._sharedGeos.add(fpGeo);
+    const fp = new THREE.Mesh(fpGeo, pole);
     put(fp, fx, fz, 8);
     const fg = new THREE.Group();
     const ff = this.makeBrandPlane(8, 2); ff.position.x = 4; fg.add(ff);
@@ -310,13 +323,20 @@ export class CombatVehiclesWorldSystem {
 
   dispose() {
     this.scene.remove(this.group);
+    const disposedMats = new Set();
     this.group.traverse((o) => {
-      if (o.geometry && o.geometry.dispose) o.geometry.dispose();
-      if (o.material && o.material !== this._brandMat && o.material.dispose) o.material.dispose();
+      if (o.geometry && !this._sharedGeos.has(o.geometry) && o.geometry.dispose) o.geometry.dispose();
+      if (o.material && o.material !== this._brandMat && !disposedMats.has(o.material) && o.material.dispose) {
+        disposedMats.add(o.material);
+        o.material.dispose();
+      }
     });
+    this._sharedGeos.forEach((g) => g.dispose());
+    this._sharedGeos.clear();
     this._brandMat.dispose();
     this.brandTexture.dispose();
     this._tracerMats.forEach((m) => m.dispose());
+    this._tracerMats.clear();
     if (this._sparkMat) this._sparkMat.dispose();
     this.tracers = []; this.parts = []; this.smokeClouds = []; this.flags = []; this.propColliders = [];
   }
