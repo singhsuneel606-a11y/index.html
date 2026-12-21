@@ -1,10 +1,8 @@
-// real-gameplay.js — MSAONU ARMY 3D (Perf + Stance/Knock)
+// real-gameplay.js — MSAONU ARMY 3D (Perf + Stance/Knock v2)
 // Uses the global THREE (r128). Exports RealGameplaySystem.
 // API: createArticulatedSoldier(A, ringColor), setWeaponVisual(entOrObj, weaponIdx),
 // animateSoldier(ent, dt, speed, firing, opts), updateBot(bot, ents, dt, worldHalf, onShoot, opts), dispose().
-// Soldier faces +Z. Feet are at y = 0, height is about 4.3 units.
 
-// [bodyColor, woodColor|null, length, scope (0 none, 1 red dot, 2 sniper), mag (0 box, 1 drum, 2 pan, 3 none)]
 const WEAPON_SPECS = [
   [0x2a2a2a, 0x7c4a1e, 2.0, 0, 0], // 0 AK-47
   [0x25272b, null, 1.9, 1, 0],     // 1 M416
@@ -26,12 +24,12 @@ export class RealGameplaySystem {
     this.terrain = terrain || null;
     this._mats = new Map();
     this._geos = new Map();
+    this._ringMats = new Map();
     this._patchTex = this._makePatch('MSAONU ARMY');
     this._patchMat = new THREE.MeshBasicMaterial({ map: this._patchTex });
     this._flashMat = new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
   }
 
-  // ---------- helpers ----------
   _makePatch(text) {
     const cv = document.createElement('canvas');
     cv.width = 256; cv.height = 64;
@@ -51,6 +49,11 @@ export class RealGameplaySystem {
     if (!m) { m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8, metalness: 0.1 }, o)); this._mats.set(key, m); }
     return m;
   }
+  _ringMat(color) {
+    let m = this._ringMats.get(color);
+    if (!m) { m = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }); this._ringMats.set(color, m); }
+    return m;
+  }
   _g(key, make) {
     let g = this._geos.get(key);
     if (!g) { g = make(); this._geos.set(key, g); }
@@ -68,7 +71,6 @@ export class RealGameplaySystem {
     return Math.max(0, this.terrain && this.terrain.getHeight ? this.terrain.getHeight(x, z) : 14);
   }
 
-  // ---------- Soldier ----------
   createArticulatedSoldier(A = {}, ringColor = 0xf4c430) {
     const u = (A.u || 0) % 4, h = A.h === undefined ? 1 : A.h, a = A.a === undefined ? 1 : A.a, sk = (A.sk === undefined ? 1 : A.sk) % 4;
     const cu = UNIFORMS[u], cs = SKINS[sk];
@@ -141,14 +143,13 @@ export class RealGameplaySystem {
 
     const mount = new THREE.Group(); mount.position.set(0.38, 2.62, 0.95); upper.add(mount);
 
-    const ring = new THREE.Mesh(this._g('ring', () => new THREE.RingGeometry(1.0, 1.3, 16)), new THREE.MeshBasicMaterial({ color: ringColor, side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(this._g('ring', () => new THREE.RingGeometry(1.0, 1.3, 16)), this._ringMat(ringColor));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
 
     g.userData = { legL, legR, armL, armR, upper, mount, wIdx: -1, flash: null, ph: Math.random() * 6, rec: 0 };
     return g;
   }
 
-  // ---------- Weapons ----------
   _buildWeapon(i) {
     const w = new THREE.Group();
     const dark = this._m(0x16181a), flashGeo = this._g('flash', () => new THREE.PlaneGeometry(0.7, 0.7));
@@ -198,7 +199,6 @@ export class RealGameplaySystem {
     u.wIdx = idx;
   }
 
-  // ---------- Animation ----------
   animateSoldier(ent, dt, speed = 0, firing = false, opts = {}) {
     const m = ent && ent.mesh;
     if (!m || !m.userData || !m.userData.legL) return;
@@ -219,7 +219,6 @@ export class RealGameplaySystem {
     if (u.flash) u.flash.visible = !knocked && !!firing && Math.random() < 0.65;
   }
 
-  // ---------- Bot AI (LOD + sq-dist culling) ----------
   updateBot(b, ents, dt, worldHalf = 25000, onShoot, opt = {}) {
     if (!b.alive) return;
     const ref = opt.focus || ents[0];
@@ -265,14 +264,15 @@ export class RealGameplaySystem {
     if (b.mesh && b.mesh.visible) {
       b.mesh.position.set(b.x, b.y, b.z);
       b.mesh.rotation.y = b.rot;
-      this.animateSoldier(b, dt, sp, shot);
+      this.animateSoldier(b, dt, sp, shot, { stance: b.stance, knocked: b.knocked });
     }
   }
 
   dispose() {
     this._mats.forEach((m) => m.dispose());
+    this._ringMats.forEach((m) => m.dispose());
     this._geos.forEach((g) => g.dispose());
-    this._mats.clear(); this._geos.clear();
+    this._mats.clear(); this._ringMats.clear(); this._geos.clear();
     this._patchMat.dispose(); this._patchTex.dispose(); this._flashMat.dispose();
   }
 }
