@@ -1,9 +1,10 @@
-// real-gameplay.js — MSAONU ARMY 3D (Updated v2)
+// real-gameplay.js — MSAONU ARMY 3D (Perf + Stance/Knock)
 // Uses the global THREE (r128). Exports RealGameplaySystem.
 // API: createArticulatedSoldier(A, ringColor), setWeaponVisual(entOrObj, weaponIdx),
 // animateSoldier(ent, dt, speed, firing, opts), updateBot(bot, ents, dt, worldHalf, onShoot, opts), dispose().
 // Soldier faces +Z. Feet are at y = 0, height is about 4.3 units.
 
+// [bodyColor, woodColor|null, length, scope (0 none, 1 red dot, 2 sniper), mag (0 box, 1 drum, 2 pan, 3 none)]
 const WEAPON_SPECS = [
   [0x2a2a2a, 0x7c4a1e, 2.0, 0, 0], // 0 AK-47
   [0x25272b, null, 1.9, 1, 0],     // 1 M416
@@ -30,6 +31,7 @@ export class RealGameplaySystem {
     this._flashMat = new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
   }
 
+  // ---------- helpers ----------
   _makePatch(text) {
     const cv = document.createElement('canvas');
     cv.width = 256; cv.height = 64;
@@ -44,7 +46,7 @@ export class RealGameplaySystem {
     return new THREE.CanvasTexture(cv);
   }
   _m(c, o) {
-    const key = c + (o ? JSON.stringify(o) : '');
+    const key = o ? `${c}_${o.roughness ?? ''}_${o.metalness ?? ''}` : `${c}`;
     let m = this._mats.get(key);
     if (!m) { m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8, metalness: 0.1 }, o)); this._mats.set(key, m); }
     return m;
@@ -66,6 +68,7 @@ export class RealGameplaySystem {
     return Math.max(0, this.terrain && this.terrain.getHeight ? this.terrain.getHeight(x, z) : 14);
   }
 
+  // ---------- Soldier ----------
   createArticulatedSoldier(A = {}, ringColor = 0xf4c430) {
     const u = (A.u || 0) % 4, h = A.h === undefined ? 1 : A.h, a = A.a === undefined ? 1 : A.a, sk = (A.sk === undefined ? 1 : A.sk) % 4;
     const cu = UNIFORMS[u], cs = SKINS[sk];
@@ -97,16 +100,16 @@ export class RealGameplaySystem {
     if (u === 3) this._p(upper, this._bx(1.5, 0.18, 0.95), this._m(0xe07b00), 0, 3.2, 0);
     this._p(upper, this._cy(0.2, 0.3, 8), ms, 0, 3.4, 0);
 
-    const patch = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.24), this._patchMat);
+    const patch = new THREE.Mesh(this._g('patch', () => new THREE.PlaneGeometry(0.95, 0.24)), this._patchMat);
     patch.position.set(0, 2.78, zf); upper.add(patch);
 
     if (a === 1) {
       this._p(upper, this._bx(1.0, 1.3, 0.55), this._m(0x3b4a2a), 0, 2.6, -0.72);
       this._p(upper, this._bx(0.9, 0.3, 0.5), this._m(0x2f3b22), 0, 3.35, -0.72);
-      const bp = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.225), this._patchMat);
+      const bp = new THREE.Mesh(this._g('bpatch', () => new THREE.PlaneGeometry(0.9, 0.225)), this._patchMat);
       bp.position.set(0, 2.6, -1.0); bp.rotation.y = Math.PI; upper.add(bp);
     } else {
-      const bp = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.24), this._patchMat);
+      const bp = new THREE.Mesh(this._g('patch', () => new THREE.PlaneGeometry(0.95, 0.24)), this._patchMat);
       bp.position.set(0, 2.78, -zf); bp.rotation.y = Math.PI; upper.add(bp);
     }
 
@@ -127,7 +130,7 @@ export class RealGameplaySystem {
     if (h === 1) {
       this._p(head, this._g('helm', () => new THREE.SphereGeometry(0.57, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55)), this._m(u === 1 ? 0x26292e : 0x3d4a2b), 0, 0.04, 0);
     } else if (h === 2) {
-      this._p(head, this._g('turb', () => new THREE.SphereGeometry(0.6, 12, 8)), this._m(0xe07b00), 0, 0.28, 0, 0, 0, 0).scale.set(1.05, 0.78, 1.05);
+      this._p(head, this._g('turb', () => new THREE.SphereGeometry(0.6, 12, 8)), this._m(0xe07b00), 0, 0.28, 0).scale.set(1.05, 0.78, 1.05);
       this._p(head, this._g('band', () => new THREE.TorusGeometry(0.5, 0.13, 8, 16)), this._m(0xc2410c), 0, 0.2, 0, Math.PI / 2);
     } else if (h === 3) {
       this._p(head, this._g('cap', () => new THREE.SphereGeometry(0.52, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.45)), mu, 0, 0.05, 0);
@@ -145,6 +148,7 @@ export class RealGameplaySystem {
     return g;
   }
 
+  // ---------- Weapons ----------
   _buildWeapon(i) {
     const w = new THREE.Group();
     const dark = this._m(0x16181a), flashGeo = this._g('flash', () => new THREE.PlaneGeometry(0.7, 0.7));
@@ -194,6 +198,7 @@ export class RealGameplaySystem {
     u.wIdx = idx;
   }
 
+  // ---------- Animation ----------
   animateSoldier(ent, dt, speed = 0, firing = false, opts = {}) {
     const m = ent && ent.mesh;
     if (!m || !m.userData || !m.userData.legL) return;
@@ -214,15 +219,26 @@ export class RealGameplaySystem {
     if (u.flash) u.flash.visible = !knocked && !!firing && Math.random() < 0.65;
   }
 
+  // ---------- Bot AI (LOD + sq-dist culling) ----------
   updateBot(b, ents, dt, worldHalf = 25000, onShoot, opt = {}) {
     if (!b.alive) return;
-    b.cd = (b.cd === undefined ? 1 : b.cd) - dt;
-    let t = null, td = 1e9;
-    for (const e of ents) {
-      if (!e.alive || e === b || e.team === b.team) continue;
-      const d = Math.hypot(e.x - b.x, e.z - b.z);
-      if (d < td) { td = d; t = e; }
+    const ref = opt.focus || ents[0];
+    if (ref) {
+      const rdx = b.x - ref.x, rdz = b.z - ref.z;
+      const rDistSq = rdx * rdx + rdz * rdz;
+      if (b.mesh) b.mesh.visible = rDistSq <= 180 * 180;
+      if (rDistSq > 260 * 260) return;
     }
+
+    b.cd = (b.cd === undefined ? 1 : b.cd) - dt;
+    let t = null, tdSq = 1e18;
+    for (let i = 0; i < ents.length; i++) {
+      const e = ents[i];
+      if (!e.alive || e === b || e.team === b.team) continue;
+      const dx = e.x - b.x, dz = e.z - b.z, dSq = dx * dx + dz * dz;
+      if (dSq < tdSq) { tdSq = dSq; t = e; }
+    }
+    const td = Math.sqrt(tdSq);
     let sp = 0, mx = 0, mz = 0, shot = false;
     if (t && td < 260) {
       const dx = t.x - b.x, dz = t.z - b.z;
@@ -246,7 +262,7 @@ export class RealGameplaySystem {
     if (this.terrain && this.terrain.isWater && this.terrain.isWater(nx, nz)) b.wa = (b.wa || 0) + 2;
     else { b.x = nx; b.z = nz; }
     b.y = this._gy(b.x, b.z);
-    if (b.mesh) {
+    if (b.mesh && b.mesh.visible) {
       b.mesh.position.set(b.x, b.y, b.z);
       b.mesh.rotation.y = b.rot;
       this.animateSoldier(b, dt, sp, shot);
