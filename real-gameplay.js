@@ -1,10 +1,9 @@
-// real-gameplay.js — MSAONU ARMY 3D
+// real-gameplay.js — MSAONU ARMY 3D (Updated v2)
 // Uses the global THREE (r128). Exports RealGameplaySystem.
-// API used by index.html: createArticulatedSoldier(A, ringColor), setWeaponVisual(entOrObj, weaponIdx),
-// animateSoldier(ent, dt, speed, firing), updateBot(bot, ents, dt, worldHalf, onShoot, opts), dispose().
+// API: createArticulatedSoldier(A, ringColor), setWeaponVisual(entOrObj, weaponIdx),
+// animateSoldier(ent, dt, speed, firing, opts), updateBot(bot, ents, dt, worldHalf, onShoot, opts), dispose().
 // Soldier faces +Z. Feet are at y = 0, height is about 4.3 units.
 
-// [bodyColor, woodColor|null, length, scope (0 none, 1 red dot, 2 sniper), mag (0 box, 1 drum, 2 pan, 3 none)]
 const WEAPON_SPECS = [
   [0x2a2a2a, 0x7c4a1e, 2.0, 0, 0], // 0 AK-47
   [0x25272b, null, 1.9, 1, 0],     // 1 M416
@@ -31,7 +30,6 @@ export class RealGameplaySystem {
     this._flashMat = new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
   }
 
-  // ---------- helpers ----------
   _makePatch(text) {
     const cv = document.createElement('canvas');
     cv.width = 256; cv.height = 64;
@@ -68,7 +66,6 @@ export class RealGameplaySystem {
     return Math.max(0, this.terrain && this.terrain.getHeight ? this.terrain.getHeight(x, z) : 14);
   }
 
-  // ---------- Soldier ----------
   createArticulatedSoldier(A = {}, ringColor = 0xf4c430) {
     const u = (A.u || 0) % 4, h = A.h === undefined ? 1 : A.h, a = A.a === undefined ? 1 : A.a, sk = (A.sk === undefined ? 1 : A.sk) % 4;
     const cu = UNIFORMS[u], cs = SKINS[sk];
@@ -80,7 +77,6 @@ export class RealGameplaySystem {
     const upper = new THREE.Group();
     g.add(upper);
 
-    // Legs
     const mkLeg = (x) => {
       const lg = new THREE.Group(); lg.position.set(x, 1.75, 0);
       this._p(lg, this._bx(0.5, 1.4, 0.52), mp, 0, -0.7, 0);
@@ -89,24 +85,21 @@ export class RealGameplaySystem {
     };
     const legL = mkLeg(-0.35), legR = mkLeg(0.35);
 
-    // Torso (kurta is longer)
     const th = u === 3 ? 1.9 : 1.5, ty = u === 3 ? 2.3 : 2.5;
     this._p(upper, this._bx(1.35, th, 0.8), mu, 0, ty, 0);
-    this._p(upper, this._bx(1.38, 0.16, 0.84), dark, 0, 1.95, 0); // belt
+    this._p(upper, this._bx(1.38, 0.16, 0.84), dark, 0, 1.95, 0);
     let zf = u === 3 ? 0.445 : 0.405;
-    if (u === 1) { // commando plate carrier + pouches
+    if (u === 1) {
       this._p(upper, this._bx(1.45, 1.0, 0.95), dark, 0, 2.85, 0);
       [-0.4, 0, 0.4].forEach((x) => this._p(upper, this._bx(0.3, 0.3, 0.18), this._m(0x2d3138), x, 2.4, 0.5));
       zf = 0.485;
     }
-    if (u === 3) this._p(upper, this._bx(1.5, 0.18, 0.95), this._m(0xe07b00), 0, 3.2, 0); // gamcha scarf
-    this._p(upper, this._cy(0.2, 0.3, 8), ms, 0, 3.4, 0); // neck
+    if (u === 3) this._p(upper, this._bx(1.5, 0.18, 0.95), this._m(0xe07b00), 0, 3.2, 0);
+    this._p(upper, this._cy(0.2, 0.3, 8), ms, 0, 3.4, 0);
 
-    // MSAONU ARMY chest patch
     const patch = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.24), this._patchMat);
     patch.position.set(0, 2.78, zf); upper.add(patch);
 
-    // Backpack
     if (a === 1) {
       this._p(upper, this._bx(1.0, 1.3, 0.55), this._m(0x3b4a2a), 0, 2.6, -0.72);
       this._p(upper, this._bx(0.9, 0.3, 0.5), this._m(0x2f3b22), 0, 3.35, -0.72);
@@ -117,7 +110,6 @@ export class RealGameplaySystem {
       bp.position.set(0, 2.78, -zf); bp.rotation.y = Math.PI; upper.add(bp);
     }
 
-    // Arms (pivot at shoulder)
     const mkArm = (x) => {
       const ar = new THREE.Group(); ar.position.set(x, 3.05, 0);
       this._p(ar, this._bx(0.42, 1.25, 0.44), mu, 0, -0.6, 0);
@@ -128,11 +120,10 @@ export class RealGameplaySystem {
     armR.rotation.set(-1.2, 0, -0.45);
     armL.rotation.set(-1.1, 0, 0.5);
 
-    // Head
     const head = new THREE.Group(); head.position.y = 3.7; upper.add(head);
     this._p(head, this._g('head', () => new THREE.SphereGeometry(0.48, 12, 10)), ms);
     [-0.17, 0.17].forEach((x) => this._p(head, this._bx(0.1, 0.08, 0.05), black, x, 0.06, 0.46));
-    if (u >= 2) this._p(head, this._bx(0.5, 0.09, 0.1), black, 0, -0.12, 0.47); // Marwari moustache
+    if (u >= 2) this._p(head, this._bx(0.5, 0.09, 0.1), black, 0, -0.12, 0.47);
     if (h === 1) {
       this._p(head, this._g('helm', () => new THREE.SphereGeometry(0.57, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55)), this._m(u === 1 ? 0x26292e : 0x3d4a2b), 0, 0.04, 0);
     } else if (h === 2) {
@@ -145,10 +136,8 @@ export class RealGameplaySystem {
       this._p(head, this._g('hair', () => new THREE.SphereGeometry(0.5, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.42)), black, 0, 0.05, 0);
     }
 
-    // Weapon mount
     const mount = new THREE.Group(); mount.position.set(0.38, 2.62, 0.95); upper.add(mount);
 
-    // Team ring
     const ring = new THREE.Mesh(this._g('ring', () => new THREE.RingGeometry(1.0, 1.3, 16)), new THREE.MeshBasicMaterial({ color: ringColor, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
 
@@ -156,12 +145,11 @@ export class RealGameplaySystem {
     return g;
   }
 
-  // ---------- Weapons ----------
   _buildWeapon(i) {
     const w = new THREE.Group();
     const dark = this._m(0x16181a), flashGeo = this._g('flash', () => new THREE.PlaneGeometry(0.7, 0.7));
     let muzzle;
-    if (i === 9) { // RPG-7
+    if (i === 9) {
       this._p(w, this._cy(0.14, 2.4, 10), this._m(0x4b5320), 0, 0, 0, Math.PI / 2);
       this._p(w, this._g('warhead', () => new THREE.ConeGeometry(0.24, 0.8, 10)), this._m(0x2f3a22), 0, 0, 1.5, Math.PI / 2);
       this._p(w, this._bx(0.12, 0.3, 0.14), dark, 0, -0.28, 0.1);
@@ -206,23 +194,26 @@ export class RealGameplaySystem {
     u.wIdx = idx;
   }
 
-  // ---------- Animation ----------
-  animateSoldier(ent, dt, speed = 0, firing = false) {
+  animateSoldier(ent, dt, speed = 0, firing = false, opts = {}) {
     const m = ent && ent.mesh;
     if (!m || !m.userData || !m.userData.legL) return;
     const u = m.userData;
+    const knocked = !!(ent.knocked || opts.knocked);
+    const stance = opts.stance || ent.stance || 'stand';
+    m.scale.y = knocked ? 0.32 : stance === 'prone' ? 0.4 : stance === 'crouch' ? 0.72 : 1.0;
+
     u.ph += dt * Math.min(15, speed * 0.3);
-    const amp = Math.min(1, speed / 28), sw = Math.sin(u.ph) * 0.85 * amp;
+    const amp = knocked ? 0.2 : Math.min(1, speed / 28);
+    const sw = Math.sin(u.ph) * 0.85 * amp;
     u.legL.rotation.x = sw; u.legR.rotation.x = -sw;
     u.upper.position.y = Math.abs(Math.sin(u.ph)) * 0.1 * amp;
-    u.rec = firing ? 1 : Math.max(0, u.rec - dt * 9);
-    u.armR.rotation.x = -1.2 + u.rec * 0.1;
-    u.armL.rotation.x = -1.1 + u.rec * 0.08;
+    u.rec = (!knocked && firing) ? 1 : Math.max(0, u.rec - dt * 9);
+    u.armR.rotation.x = knocked ? -0.2 : (-1.2 + u.rec * 0.1);
+    u.armL.rotation.x = knocked ? -0.2 : (-1.1 + u.rec * 0.08);
     u.mount.position.z = 0.95 - u.rec * 0.12;
-    if (u.flash) u.flash.visible = !!firing && Math.random() < 0.65;
+    if (u.flash) u.flash.visible = !knocked && !!firing && Math.random() < 0.65;
   }
 
-  // ---------- Bot AI (used when index.html still calls updateBot) ----------
   updateBot(b, ents, dt, worldHalf = 25000, onShoot, opt = {}) {
     if (!b.alive) return;
     b.cd = (b.cd === undefined ? 1 : b.cd) - dt;
