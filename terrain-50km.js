@@ -1,3 +1,4 @@
+// terrain-50km.js — MSAONU ARMY 3D (Safe Chunk Streaming + Default Export)
 export class Terrain50kmSystem {
   constructor(scene, options = {}) {
     this.scene = scene;
@@ -6,7 +7,7 @@ export class Terrain50kmSystem {
     this.chunkSize = options.chunkSize ?? 500;
     this.segments = options.segments ?? 18;
     this.viewRadius = options.viewRadius ?? 2;
-    this.maxCreatePerFrame = options.maxCreatePerFrame ?? 2;
+    this.maxCreatePerFrame = options.maxCreatePerFrame ?? 4;
     this.seed = options.seed ?? 606;
     this.waterLevel = options.waterLevel ?? 0;
 
@@ -194,7 +195,7 @@ export class Terrain50kmSystem {
     return mesh;
   }
 
-  update(playerPos) {
+  update(playerPos, forceAll = false) {
     if (!playerPos) return;
     const px = this.clamp(playerPos.x, -this.worldHalf, this.worldHalf);
     const pz = this.clamp(playerPos.z, -this.worldHalf, this.worldHalf);
@@ -204,13 +205,14 @@ export class Terrain50kmSystem {
 
     const needed = new Set();
     let created = 0;
+    const limit = forceAll ? Infinity : this.maxCreatePerFrame;
 
     for (let dz = -this.viewRadius; dz <= this.viewRadius; dz++) {
       for (let dx = -this.viewRadius; dx <= this.viewRadius; dx++) {
         const x = cx + dx, z = cz + dz;
         const key = `${x},${z}`;
         needed.add(key);
-        if (!this.chunks.has(key) && created < this.maxCreatePerFrame) {
+        if (!this.chunks.has(key) && created < limit) {
           const chunk = this.createChunk(x, z);
           this.scene.add(chunk);
           this.chunks.set(key, chunk);
@@ -219,7 +221,7 @@ export class Terrain50kmSystem {
       }
     }
 
-    if (centerKey !== this._lastChunkKey) {
+    if (centerKey !== this._lastChunkKey || this.chunks.size > needed.size + 4) {
       this._lastChunkKey = centerKey;
       for (const [key, chunk] of this.chunks.entries()) {
         if (!needed.has(key)) {
@@ -254,3 +256,5 @@ export class Terrain50kmSystem {
     this.brandMat.dispose();
   }
 }
+
+export default Terrain50kmSystem;
