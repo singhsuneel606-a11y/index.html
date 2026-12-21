@@ -1,4 +1,4 @@
-// maps-rajasthan.js — MSAONU ARMY 3D
+// maps-rajasthan.js — MSAONU ARMY 3D (Updated v2)
 // Uses the global THREE (r128).
 // Exports: RAJASTHAN_MAPS, makeLootSymbolTexture(code, bg, fg), buildPoiLandmarks(scene, mapCfg, getHeight)
 // buildPoiLandmarks returns { group, colliders, dispose } — colliders are [{x, z, r}] for index.html obstacles.
@@ -48,7 +48,12 @@ export function makeLootSymbolTexture(code, bg = '#162012', fg = '#f4c430') {
     DROP: () => { c.beginPath(); c.arc(64, 58, 30, Math.PI, 0); c.fill(); c.beginPath(); c.moveTo(34, 58); c.lineTo(58, 90); c.moveTo(94, 58); c.lineTo(70, 90); c.stroke(); c.fillRect(54, 88, 20, 16); },
     HLM: () => { c.beginPath(); c.arc(64, 70, 32, Math.PI, 0); c.fill(); c.fillRect(30, 70, 68, 10); },
     VST: () => { c.beginPath(); c.moveTo(40, 34); c.lineTo(56, 34); c.lineTo(64, 48); c.lineTo(72, 34); c.lineTo(88, 34); c.lineTo(94, 64); c.lineTo(88, 98); c.lineTo(40, 98); c.lineTo(34, 64); c.closePath(); c.fill(); },
-    BND: () => { c.fillRect(32, 50, 64, 28); c.fillStyle = bg; c.fillRect(60, 50, 8, 28); }
+    BND: () => { c.fillRect(32, 50, 64, 28); c.fillStyle = bg; c.fillRect(60, 50, 8, 28); },
+    SCP: () => { c.beginPath(); c.arc(64, 64, 26, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(26, 64); c.lineTo(102, 64); c.moveTo(64, 26); c.lineTo(64, 102); c.stroke(); },
+    ATT: () => { c.fillRect(30, 56, 52, 16); c.fillRect(82, 52, 16, 24); },
+    DFB: () => { c.beginPath(); c.moveTo(66, 28); c.lineTo(42, 68); c.lineTo(62, 68); c.lineTo(58, 100); c.lineTo(86, 58); c.lineTo(66, 58); c.closePath(); c.fill(); },
+    FRG: () => { c.beginPath(); c.arc(64, 70, 24, 0, Math.PI * 2); c.fill(); c.fillRect(58, 34, 12, 14); },
+    SMK: () => { c.beginPath(); c.arc(52, 72, 18, 0, Math.PI * 2); c.arc(76, 70, 20, 0, Math.PI * 2); c.arc(64, 52, 16, 0, Math.PI * 2); c.fill(); }
   };
   if (ICON[code]) ICON[code]();
   else { c.font = '900 32px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(code, 64, 66); }
@@ -118,7 +123,6 @@ function container(g, C, x, y, z, ry, color) {
   const b = sign(c, C, 8, 2, 0, 0, -2.22); b.rotation.y = Math.PI;
 }
 
-// ---------- Landmarks: each returns local colliders [[x, z, r], ...]; local +Z faces the POI centre ----------
 const BUILD = {
   fort(g, C) {
     B(g, 94, 4, 26, C.sand, 0, -0.8, 0);
@@ -237,7 +241,6 @@ export function buildPoiLandmarks(scene, mapCfg, getHeight) {
 
   mapCfg.pois.forEach((poi, pi) => {
     const raw = poi.type || inferType(poi.name), type = ALIAS[raw] || raw;
-    // Placed 45 degrees away from the vehicle spawn ring so nothing overlaps
     const ang = Math.PI / 4 + 0.4 * pi, R = 125;
     const ax = poi.x + Math.cos(ang) * R, az = poi.z + Math.sin(ang) * R;
     const ry = Math.atan2(poi.x - ax, poi.z - az);
@@ -258,7 +261,9 @@ export function buildPoiLandmarks(scene, mapCfg, getHeight) {
       c.strokeStyle = '#f4c430'; c.lineWidth = 4; c.strokeRect(4, 12, 504, 72);
       c.fillStyle = '#fff4c2'; c.font = '800 34px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(poi.name.toUpperCase(), 256, 49);
-      labelCache.set(poi.name, new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
+      const tex = new THREE.CanvasTexture(cv);
+      tex.needsUpdate = true;
+      labelCache.set(poi.name, new THREE.SpriteMaterial({ map: tex, transparent: true }));
     }
     const sprite = new THREE.Sprite(labelCache.get(poi.name));
     sprite.position.set(poi.x, Math.max(1, getHeight(poi.x, poi.z)) + 48, poi.z);
@@ -274,8 +279,13 @@ export function buildPoiLandmarks(scene, mapCfg, getHeight) {
       scene.remove(group);
       group.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
-        if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+        if (o.material && !labelCache.has(o.material.name)) {
+          if (o.material.map) o.material.map.dispose();
+          o.material.dispose();
+        }
       });
+      labelCache.forEach((mat) => { if (mat.map) mat.map.dispose(); mat.dispose(); });
+      labelCache.clear();
       brandTex.dispose(); winTex.dispose();
     }
   };
