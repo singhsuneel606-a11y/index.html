@@ -64,6 +64,13 @@
     z-index: 35;
     pointer-events: auto;
   }
+  #hudViewBtn {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    z-index: 35;
+    pointer-events: auto;
+  }
   #hud.hud-clean .hud-top,
   #hud.hud-clean #zonePill,
   #hud.hud-clean #dropBanner,
@@ -202,7 +209,7 @@
 
 <div id="hud">
   <button class="btn" id="hudToggleBtn" type="button">☰ HUD</button>
-  <button class="btn" id="hudViewBtn" type="button" style="position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:35;pointer-events:auto;">👁 TPP</button>
+  <button class="btn" id="hudViewBtn" type="button">👁 TPP</button>
   <div class="hud-top">
     <div class="hud-group">
       <div class="pill brand-pill">MSAONU ARMY 3D</div>
@@ -385,7 +392,7 @@
   let selectedMap = MAPS[0], selectedBg = BG_THEMES[0], selectedMode = MODES[0];
   let cust = { u: 0, h: 1, a: 1, sk: 1 }, viewMode = 'tpp';
   let bgmOn = true, beepOn = true, state = 'menu', kills = 0, botKills = 0, matchTime = 600, dropGrace = 0;
-  let scene = null, camera = null, renderer = null, pvRenderer = null, pvScene = null, pvCam = null, pvAvatar = null;
+  let scene = null, camera = null, renderer = null, pvRenderer = null, pvScene = null, pvCam = null, pvAvatar = null, pvSys = null;
   let terrainSys = null, combatWorld = null, gameplaySys = null, poiLandmarks = null, mapDecorGroup = null, skyDome = null, grass = null;
   let obstacles = [], obsGrid = null, houses = [], pendingHouseLoot = [], vehicles = [], ents = [], lootItems = [], activeGrenades = [], player = null;
   let zone = { x: 0, z: -9500, r: 9500, dps: 3.5, mesh: null }, zs = null;
@@ -400,9 +407,43 @@
   const _tmpA = new THREE.Vector3(), _tmpB = new THREE.Vector3();
   const OG = 64, H1 = 9.2, lootTexCache = new Map();
 
-  const VM = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5, metalness: 0.25 }, o));
-  const P = (g, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); m.castShadow = false; g.add(m); return m; };
-  const BX = (w, h, d) => new THREE.BoxGeometry(w, h, d), CY = (r, h, s = 12) => new THREE.CylinderGeometry(r, r, h, s);
+  // Shared procedural geometries & materials for lower memory/GC overhead
+  const _geoCache = new Map();
+  const _matCache = new Map();
+  function getBoxGeo(w, h, d) {
+    const k = `b:${w}:${h}:${d}`;
+    let g = _geoCache.get(k);
+    if (!g) { g = new THREE.BoxGeometry(w, h, d); _geoCache.set(k, g); }
+    return g;
+  }
+  function getCylGeo(rt, rb, h, s) {
+    const k = `c:${rt}:${rb}:${h}:${s}`;
+    let g = _geoCache.get(k);
+    if (!g) { g = new THREE.CylinderGeometry(rt, rb, h, s); _geoCache.set(k, g); }
+    return g;
+  }
+  function getSphereGeo(r, ws, hs) {
+    const k = `s:${r}:${ws}:${hs}`;
+    let g = _geoCache.get(k);
+    if (!g) { g = new THREE.SphereGeometry(r, ws, hs); _geoCache.set(k, g); }
+    return g;
+  }
+  function VM(c, o = {}) {
+    const k = `${c}:${o.roughness ?? 0.5}:${o.metalness ?? 0.25}`;
+    let m = _matCache.get(k);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial({ color: c, roughness: o.roughness ?? 0.5, metalness: o.metalness ?? 0.25 });
+      _matCache.set(k, m);
+    }
+    return m;
+  }
+  const P = (g, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz);
+    m.castShadow = false; g.add(m); return m;
+  };
+  const BX = (w, h, d) => getBoxGeo(w, h, d);
+  const CY = (r, h, s = 12) => getCylGeo(r, r, h, s);
   const LAMP = new THREE.MeshBasicMaterial({ color: 0xfff3b0 }), TAIL = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
 
   function addWheels(g, pts, r, w) {
@@ -420,7 +461,7 @@
     if (type === 'jet') {
       const fus = VM(0x5f7485, { metalness: 0.7, roughness: 0.28 }), acc = VM(0xf4c430, { metalness: 0.4, roughness: 0.4 });
       P(g, CY(0.95, 11.5, 14), fus, 0, 2.2, 0, Math.PI / 2);
-      P(g, new THREE.ConeGeometry(0.95, 3.4, 14), fus, 0, 2.2, 7.4, Math.PI / 2);
+      P(g, getCylGeo(0, 0.95, 3.4, 14), fus, 0, 2.2, 7.4, Math.PI / 2);
       P(g, BX(12.2, 0.24, 3.8), fus, 0, 2.05, -0.8);
       P(g, BX(5.4, 0.22, 2.2), acc, 0, 2.2, -4.6);
       P(g, BX(0.28, 3.2, 2.4), acc, 0, 3.8, -4.7);
@@ -450,7 +491,7 @@
       const frame = VM(0xb45309, { roughness: 0.5 }), cage = VM(0x1f2428, { metalness: 0.7, roughness: 0.3 });
       P(g, BX(3.5, 1.0, 7.4), frame, 0, 1.85, 0);
       P(g, BX(3.0, 1.2, 3.4), cage, 0, 2.85, -0.6);
-      P(g, LAMP, LAMP, -1.2, 2.1, 3.7); P(g, LAMP, LAMP, 1.2, 2.1, 3.7);
+      P(g, BX(0.5, 0.35, 0.2), LAMP, -1.2, 2.1, 3.7); P(g, BX(0.5, 0.35, 0.2), LAMP, 1.2, 2.1, 3.7);
       addWheels(g, [[-2.25, 1.25, 2.6], [2.25, 1.25, 2.6], [-2.25, 1.25, -2.6], [2.25, 1.25, -2.6]], 1.25, 0.85);
       return g;
     }
@@ -459,7 +500,7 @@
       P(g, BX(0.75, 0.65, 3.8), body, 0, 1.9, 0);
       P(g, BX(0.95, 0.9, 1.5), body, 0, 2.55, 0.9);
       P(g, BX(0.85, 0.3, 1.8), VM(0x1a1d20), 0, 2.55, -1.0);
-      P(g, LAMP, LAMP, 0, 2.65, 1.9);
+      P(g, BX(0.45, 0.3, 0.2), LAMP, 0, 2.65, 1.9);
       addWheels(g, [[0, 0.95, 2.15], [0, 0.95, -2.15]], 0.95, 0.48);
       if (type === 'scooter') g.scale.setScalar(0.86);
       return g;
@@ -470,8 +511,8 @@
     P(g, BX(4.0, 0.24, 4.6), body, 0, 3.55, -0.8);
     P(g, BX(4.5, 0.55, 0.6), bmp, 0, 1.35, 4.65);
     P(g, BX(4.5, 0.55, 0.6), bmp, 0, 1.35, -4.65);
-    P(g, LAMP, LAMP, -1.5, 1.85, 4.55); P(g, LAMP, LAMP, 1.5, 1.85, 4.55);
-    P(g, TAIL, TAIL, -1.5, 1.85, -4.55); P(g, TAIL, TAIL, 1.5, 1.85, -4.55);
+    P(g, BX(0.55, 0.35, 0.2), LAMP, -1.5, 1.85, 4.55); P(g, BX(0.55, 0.35, 0.2), LAMP, 1.5, 1.85, 4.55);
+    P(g, BX(0.55, 0.35, 0.2), TAIL, -1.5, 1.85, -4.55); P(g, BX(0.55, 0.35, 0.2), TAIL, 1.5, 1.85, -4.55);
     addWheels(g, [[-2.18, 0.95, 2.9], [2.18, 0.95, 2.9], [-2.18, 0.95, -2.9], [2.18, 0.95, -2.9]], 0.95, 0.78);
     return g;
   }
@@ -522,7 +563,8 @@
   function nearRoad(x, z, m = 24) {
     const p = selectedMap.pois;
     for (let i = 0; i < p.length - 1; i++) {
-      const a = p[i], b = p[i + 1], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
+      const a = p[i], b = p[i + 1], dx = b.x - a.x, dz = b.z - a.z, lenSq = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / lenSq));
       if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < m) return true;
     }
     return false;
@@ -652,7 +694,7 @@
     const addHouse = (x, z, yaw) => {
       const w = 22, d = 18, t = 0.9, door = 5.4, base = getTerrainY(x, z), wm = wMats[Math.floor(R() * wMats.length)], rm = rMats[Math.floor(R() * rMats.length)];
       const g = new THREE.Group(); g.position.set(x, base - 0.6, z); g.rotation.y = yaw;
-      const mk = (p, sx, sy, sz, px, py, pz, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); o.position.set(px, py, pz); p.add(o); return o; };
+      const mk = (p, sx, sy, sz, px, py, pz, m) => { const o = new THREE.Mesh(BX(sx, sy, sz), m); o.position.set(px, py, pz); p.add(o); return o; };
       const wh1 = H1 + 0.6, seg = (w - door) / 2;
       mk(g, w, wh1, t, 0, wh1 / 2, -d / 2, wm); mk(g, t, wh1, d, -w / 2, wh1 / 2, 0, wm); mk(g, t, wh1, d, w / 2, wh1 / 2, 0, wm);
       mk(g, seg, wh1, t, -(door / 2 + seg / 2), wh1 / 2, d / 2, wm); mk(g, seg, wh1, t, door / 2 + seg / 2, wh1 / 2, d / 2, wm);
@@ -687,11 +729,11 @@
     });
     const canopyCol = selectedMap.id === 'aravalli' ? 0x2f6b2f : 0x9b873b, gy = (x, z) => Math.max(WATER_LEVEL, getTerrainY(x, z));
     if (treePts.length) {
-      inst(new THREE.CylinderGeometry(0.45, 0.8, 7, 6), new THREE.MeshStandardMaterial({ color: 0x5b3a1e }), treePts.length, (put) => treePts.forEach(([x, z, s]) => put(x, gy(x, z) + 3.5 * s, z, s, s, s)));
-      inst(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshStandardMaterial({ color: canopyCol, roughness: 1 }), treePts.length, (put) => treePts.forEach(([x, z, s]) => put(x, gy(x, z) + 8 * s, z, 4.6 * s, 3.4 * s, 4.6 * s)));
+      inst(CY(0.45, 7, 6), new THREE.MeshStandardMaterial({ color: 0x5b3a1e }), treePts.length, (put) => treePts.forEach(([x, z, s]) => put(x, gy(x, z) + 3.5 * s, z, s, s, s)));
+      inst(getSphereGeo(1, 8, 6), new THREE.MeshStandardMaterial({ color: canopyCol, roughness: 1 }), treePts.length, (put) => treePts.forEach(([x, z, s]) => put(x, gy(x, z) + 8 * s, z, 4.6 * s, 3.4 * s, 4.6 * s)));
       treePts.forEach(([x, z, s]) => obstacles.push({ x, z, r: 1.1 * s }));
     }
-    if (bushPts.length) inst(new THREE.SphereGeometry(1, 7, 5), new THREE.MeshStandardMaterial({ color: canopyCol, roughness: 1 }), bushPts.length, (put) => bushPts.forEach(([x, z, s]) => put(x, gy(x, z) + 0.6 * s, z, 2.2 * s, 1.4 * s, 2.2 * s)));
+    if (bushPts.length) inst(getSphereGeo(1, 7, 5), new THREE.MeshStandardMaterial({ color: canopyCol, roughness: 1 }), bushPts.length, (put) => bushPts.forEach(([x, z, s]) => put(x, gy(x, z) + 0.6 * s, z, 2.2 * s, 1.4 * s, 2.2 * s)));
   }
 
   function getLootMeta(kind) {
@@ -713,7 +755,7 @@
   }
   function spawnLootAt(x, z, kind, yOv) {
     const y = yOv != null ? yOv : Math.max(0, getTerrainY(x, z)) + 1.3, meta = getLootMeta(kind), g = new THREE.Group();
-    const box = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 1.8), new THREE.MeshBasicMaterial({ color: meta.color }));
+    const box = new THREE.Mesh(BX(1.8, 1.1, 1.8), new THREE.MeshBasicMaterial({ color: meta.color }));
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: getLootTexture(meta), transparent: true })); sp.position.set(0, 6.4, 0); sp.scale.set(5.2, 5.2, 1);
     g.add(box, sp); g.position.set(x, y, z); scene.add(g);
     lootItems.push({ x, y, z, kind, meta, mesh: g, taken: false });
@@ -723,7 +765,7 @@
     try { if (plane?.mesh) scene?.remove(plane.mesh); } catch (_) {}
     try { if (skyDome) { scene?.remove(skyDome); skyDome.geometry?.dispose?.(); skyDome.material?.dispose?.(); } } catch (_) {}
     try { if (grass && scene) grass.dispose(scene); } catch (_) {}
-    try { if (mapDecorGroup) { mapDecorGroup.traverse((o) => { if (o.isInstancedMesh) { o.geometry?.dispose?.(); o.material?.dispose?.(); } }); scene?.remove(mapDecorGroup); } } catch (_) {}
+    try { if (mapDecorGroup) { mapDecorGroup.traverse((o) => { if (o.isInstancedMesh) o.material?.dispose?.(); }); scene?.remove(mapDecorGroup); } } catch (_) {}
     try { poiLandmarks?.dispose?.(); } catch (_) {}
     try { combatWorld?.dispose?.(); } catch (_) {}
     try { gameplaySys?.dispose?.(); } catch (_) {}
@@ -753,8 +795,8 @@
       worldHalf: WORLD_HALF,
       chunkSize: 500,
       segments: _perfLow ? 14 : 18,
-      viewRadius: _perfLow ? 1 : 2,
-      maxCreatePerFrame: 2,
+      viewRadius: _perfLow ? 2 : 3,
+      maxCreatePerFrame: 6,
       seed: selectedMap.seed,
       waterLevel: WATER_LEVEL
     });
@@ -794,13 +836,13 @@
     zone.mesh.position.set(zone.x, 380, zone.z); zone.mesh.scale.set(zone.r, 1, zone.r); scene.add(zone.mesh);
     zs = { i: 0, R0: zone.r, t: ZONE_PHASES[0].wait, shrinking: false, from: null, to: { x: zone.x, z: zone.z, r: zone.r * ZONE_PHASES[0].r } };
 
-    const sx = selectedMap.spawn.x, sz = selectedMap.spawn.z, sy = getTerrainY(sx, sz) + 220;
+    const sx = selectedMap.spawn.x, sz = selectedMap.spawn.z, sy = getTerrainY(sx, sz) + 95;
     const pMesh = gameplaySys.createArticulatedSoldier(cust, 0x22c55e); pMesh.position.set(sx, sy, sz); scene.add(pMesh);
     player = { x: sx, y: sy, z: sz, rot: Math.PI / 2, hp: 100, armor: 50, med: 1, defib: 1, frag: 2, smoke: 2, knocked: false, alive: true, bot: false, team: 0, mesh: pMesh, cd: 0, w: 9, v: null, ammo: WEAPONS.map((w) => w.mag) };
     gameplaySys.setWeaponVisual(player, player.w);
     ents.push(player);
     parachute = { active: true, inPlane: true, canopy: null };
-    plane = { mesh: new THREE.Mesh(new THREE.BoxGeometry(8, 5, 30), new THREE.MeshStandardMaterial({ color: 0x64748b })), x: sx - 1800, z: sz - 1400, y: sy + 110, dx: 0.79, dz: 0.61, t: 0 };
+    plane = { mesh: new THREE.Mesh(BX(8, 5, 30), new THREE.MeshStandardMaterial({ color: 0x64748b })), x: sx - 1800, z: sz - 1400, y: sy + 110, dx: 0.79, dz: 0.61, t: 0 };
     scene.add(plane.mesh); player.mesh.visible = false;
 
     for (let i = 1; i < 50; i++) {
@@ -1049,7 +1091,22 @@
       zone.mesh?.scale.set(zone.r, 1, zone.r);
     }
 
-    combatWorld?.update?.(dt); terrainSys?.update?.(player); skyDome?.position.set(player.x, player.y, player.z);
+    combatWorld?.update?.(dt);
+    if (terrainSys) {
+      terrainSys.update(player);
+      if (terrainSys.chunks && terrainSys.chunks.size === 0 && !terrainSys._fallbackPlane) {
+        const fg = new THREE.PlaneGeometry(14000, 14000);
+        fg.rotateX(-Math.PI / 2);
+        const fm = new THREE.MeshStandardMaterial({ color: selectedMap.groundTint || 0x8d6e47, roughness: 0.95 });
+        const fp = new THREE.Mesh(fg, fm);
+        fp.position.set(player.x, Math.max(0, getTerrainY(player.x, player.z) - 1), player.z);
+        scene.add(fp);
+        terrainSys._fallbackPlane = fp;
+      } else if (terrainSys._fallbackPlane) {
+        terrainSys._fallbackPlane.position.set(player.x, Math.max(0, getTerrainY(player.x, player.z) - 1), player.z);
+      }
+    }
+    skyDome?.position.set(player.x, player.y, player.z);
     if (grass) { grass.mesh.visible = (player.y - getTerrainY(player.x, player.z)) < 70; grass.update(player.x, player.z, dt); }
     houses.forEach((h) => {
       const dx = player.x - h.x, dz = player.z - h.z;
@@ -1115,19 +1172,18 @@
   function initPreview() {
     if (!window.THREE) return;
     try {
-      const tmp = new RealGameplaySystem(new THREE.Scene(), null);
       pvRenderer = new THREE.WebGLRenderer({ canvas: $('previewCanvas'), alpha: true, antialias: true });
       pvRenderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); pvRenderer.toneMapping = THREE.ACESFilmicToneMapping;
       pvScene = new THREE.Scene(); pvCam = new THREE.PerspectiveCamera(40, 1.2, 0.1, 50); pvCam.position.set(0, 2.8, 8.2); pvCam.lookAt(0, 2.1, 0);
       pvScene.add(new THREE.HemisphereLight(0xfff5e0, 0x3b4d2b, 1));
-      pvAvatar = tmp.createArticulatedSoldier(cust, 0xf4c430); pvScene.add(pvAvatar);
+      pvSys = new RealGameplaySystem(pvScene, null);
+      pvAvatar = pvSys.createArticulatedSoldier(cust, 0xf4c430); pvScene.add(pvAvatar);
     } catch (_) {}
   }
   function rebuildPreview() {
-    if (!pvScene) return;
+    if (!pvScene || !pvSys) return;
     if (pvAvatar) pvScene.remove(pvAvatar);
-    const tmp = new RealGameplaySystem(pvScene, null);
-    pvAvatar = tmp.createArticulatedSoldier(cust, 0xf4c430); pvScene.add(pvAvatar);
+    pvAvatar = pvSys.createArticulatedSoldier(cust, 0xf4c430); pvScene.add(pvAvatar);
   }
   function syncAudioButtons() { $('bgmBtn').textContent = bgmOn ? '🎵 BGM' : '🔇 Muted'; $('hudBgmBtn').textContent = bgmOn ? '🎵' : '🔇'; $('beepBtn').textContent = beepOn ? '🔔 Beep ON' : '🔕 Beep OFF'; $('hudBeepBtn').textContent = beepOn ? '🔔' : '🔕'; }
 
@@ -1147,7 +1203,7 @@
         renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06; renderer.shadowMap.enabled = false;
         addEventListener('resize', () => { if (renderer && camera) { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); } });
       }
-      buildWorld(); state = 'play'; $('lobby').style.display = 'none'; $('hud').classList.add('show');
+      buildWorld(); console.log('[MSAONU] chunks:', terrainSys?.chunks?.size, 'pos:', player?.x, player?.y, player?.z); state = 'play'; $('lobby').style.display = 'none'; $('hud').classList.add('show');
       hudVisible = false; applyHudMode(); syncViewButtons();
     } catch (e) { showStatus('Match start error: ' + (e?.message || e)); }
   }
@@ -1170,7 +1226,7 @@
     $('mslBtn').onclick = fireVehicleMissile;
     $('stBtn').onclick = () => { stance = stance === 'stand' ? 'crouch' : stance === 'crouch' ? 'prone' : 'stand'; $('stBtn').textContent = stance.toUpperCase().slice(0, 5); updateHudLabels(); };
     $('jumpBtn').onclick = () => { if (!airborne && player && !player.v && !parachute.active) { airborne = true; jumpVel = 16; } };
-    $('vehBtn').onclick = () => { au(); if (parachute.inPlane) return jumpFromPlane(); if (player.v) { player.v.speed = 0; player.v = null; player.mesh.visible = true; $('upBtn').style.display = $('dnBtn').style.display = $('mslBtn').style.display = 'none'; updateVehicleAudio(null); } else { const v = vehicles.find((o) => Math.hypot(o.x - player.x, o.z - player.z) < 85); if (v) { player.v = v; player.mesh.visible = false; $('upBtn').style.display = $('dnBtn').style.display = $('mslBtn').style.display = v.isAir ? 'flex' : 'none'; } } };
+    $('vehBtn').onclick = () => { au(); if (parachute.inPlane) return jumpFromPlane(); if (player.v) { player.v.speed = 0; player.v = null; player.mesh.visible = true; $('upBtn').style.display = $('dnBtn').style.display = $('mslBtn').style.display = 'none'; updateVehicleAudio(null); } else { const v = vehicles.find((o) => Math.hypot(o.x - player.x, o.z - player.z) < 85); if (v) { player.v = v; player.mesh.visible = false; $('upBtn').style.display = $('dnBtn').style.display = v.isAir ? 'flex' : 'none'; $('mslBtn').style.display = v.isAir ? 'flex' : 'none'; } } };
     [['lnL', -1], ['lnR', 1]].forEach(([id, v]) => { const el = $(id); el.addEventListener('pointerdown', (e) => { e.preventDefault(); leanBtn = v; }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => el.addEventListener(ev, () => { if (leanBtn === v) leanBtn = 0; })); });
 
     const jb = $('js'), kn = $('kn'); let jid = null;
